@@ -1,0 +1,385 @@
+{
+  "aggregate": {
+    "csv": "snapshot_id,analysis_id,contract_version,metric_version,data_kind,release_id,reference_date,municipality_id,land_use_code,observation_count,min_eur_per_m2,p25_eur_per_m2,median_eur_per_m2,p75_eur_per_m2,max_eur_per_m2,limitation_codes\ns1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55,a1-ff268b4f60f0b3db826448d70cb4f3e5a77df985858029f362c449962f49b418,v1,brw-unweighted-v1,synthetic,r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760,2023-01-01,,,2,100.00,150.00,200.00,250.00,300.00,coverage_release_wide\n",
+    "csv_sha256": "c4558c071f625cb458423d2fb7a215862b72602585e2a3e1a6e3dac0c5de9353",
+    "request": {
+      "group_by": [
+        "reference_date"
+      ],
+      "land_use_codes": [
+        "RES"
+      ],
+      "municipality_ids": [
+        "00000001"
+      ],
+      "reference_dates": [
+        "2023-01-01"
+      ],
+      "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55"
+    },
+    "response": {
+      "analysis_id": "a1-ff268b4f60f0b3db826448d70cb4f3e5a77df985858029f362c449962f49b418",
+      "contract_version": "v1",
+      "coverage": [
+        {
+          "accepted_count": 4,
+          "reference_dates": [
+            "2023-01-01"
+          ],
+          "rejected_by_reason": [],
+          "rejected_count": 0,
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+          "scope": "release",
+          "source_count": 4
+        }
+      ],
+      "data_kind": "synthetic",
+      "empty": false,
+      "empty_dates": [],
+      "limitations": [
+        {
+          "code": "coverage_release_wide",
+          "evidence_ref": null,
+          "message": "Accepted and rejected totals refer to the entire release, not the selected cohort."
+        }
+      ],
+      "methodology_path": "/api/v1/methodology",
+      "metric_version": "brw-unweighted-v1",
+      "normalized_spec": {
+        "group_by": [
+          "reference_date"
+        ],
+        "land_use_codes": [
+          "RES"
+        ],
+        "municipality_ids": [
+          "00000001"
+        ],
+        "reference_dates": [
+          "2023-01-01"
+        ],
+        "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55"
+      },
+      "observation_count": 2,
+      "operation": "aggregate",
+      "releases": [
+        {
+          "reference_date": "2023-01-01",
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760"
+        }
+      ],
+      "resolved_cohorts": [
+        {
+          "land_use_codes": [
+            "RES"
+          ],
+          "mapping_version": null,
+          "reference_date": "2023-01-01",
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+          "side": "selection"
+        }
+      ],
+      "row_count": 1,
+      "rows": [
+        {
+          "land_use_code": null,
+          "metrics": {
+            "max_eur_per_m2": "300.00",
+            "median_eur_per_m2": "200.00",
+            "min_eur_per_m2": "100.00",
+            "observation_count": 2,
+            "p25_eur_per_m2": "150.00",
+            "p75_eur_per_m2": "250.00"
+          },
+          "municipality_id": null,
+          "reference_date": "2023-01-01",
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760"
+        }
+      ],
+      "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55",
+      "units": "EUR/m2"
+    }
+  },
+  "compare": {
+    "csv": "snapshot_id,analysis_id,contract_version,metric_version,data_kind,side,release_id,reference_date,observation_count,min_eur_per_m2,p25_eur_per_m2,median_eur_per_m2,p75_eur_per_m2,max_eur_per_m2,comparability_status,median_delta_eur_per_m2,median_delta_percent,limitation_codes\ns1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55,a1-e0366c3c1906c45568e99f8da4c1f6dd7f50c1d41f312e8b111c1a1c08c822b3,v1,brw-unweighted-v1,synthetic,a,r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760,2023-01-01,2,100.00,150.00,200.00,250.00,300.00,confirmed,100.00,50.00,coverage_release_wide\ns1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55,a1-e0366c3c1906c45568e99f8da4c1f6dd7f50c1d41f312e8b111c1a1c08c822b3,v1,brw-unweighted-v1,synthetic,b,r1-4f8c697971e9e90d30128933844efad0712c6694334707c1252d6b102d0a3113,2024-01-01,2,150.00,225.00,300.00,375.00,450.00,confirmed,100.00,50.00,coverage_release_wide\n",
+    "csv_sha256": "33f463299ae8a948ec4381e25cd04105da238cf08db74fe35c370e828544e81f",
+    "request": {
+      "a": {
+        "land_use_codes": [
+          "RES"
+        ],
+        "municipality_ids": [
+          "00000001"
+        ],
+        "reference_dates": [
+          "2023-01-01"
+        ]
+      },
+      "b": {
+        "land_use_codes": [
+          "RES"
+        ],
+        "municipality_ids": [
+          "00000001"
+        ],
+        "reference_dates": [
+          "2024-01-01"
+        ]
+      },
+      "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55"
+    },
+    "response": {
+      "a": {
+        "limitations": [
+          {
+            "code": "coverage_release_wide",
+            "evidence_ref": null,
+            "message": "Accepted and rejected totals refer to the entire release, not the selected cohort."
+          }
+        ],
+        "metrics": {
+          "max_eur_per_m2": "300.00",
+          "median_eur_per_m2": "200.00",
+          "min_eur_per_m2": "100.00",
+          "observation_count": 2,
+          "p25_eur_per_m2": "150.00",
+          "p75_eur_per_m2": "250.00"
+        },
+        "reference_date": "2023-01-01",
+        "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760"
+      },
+      "analysis_id": "a1-e0366c3c1906c45568e99f8da4c1f6dd7f50c1d41f312e8b111c1a1c08c822b3",
+      "b": {
+        "limitations": [
+          {
+            "code": "coverage_release_wide",
+            "evidence_ref": null,
+            "message": "Accepted and rejected totals refer to the entire release, not the selected cohort."
+          }
+        ],
+        "metrics": {
+          "max_eur_per_m2": "450.00",
+          "median_eur_per_m2": "300.00",
+          "min_eur_per_m2": "150.00",
+          "observation_count": 2,
+          "p25_eur_per_m2": "225.00",
+          "p75_eur_per_m2": "375.00"
+        },
+        "reference_date": "2024-01-01",
+        "release_id": "r1-4f8c697971e9e90d30128933844efad0712c6694334707c1252d6b102d0a3113"
+      },
+      "comparability": {
+        "evidence_refs": [
+          "fixture-comparability-v1"
+        ],
+        "reason_codes": [],
+        "status": "confirmed"
+      },
+      "contract_version": "v1",
+      "coverage": [
+        {
+          "accepted_count": 4,
+          "reference_dates": [
+            "2024-01-01"
+          ],
+          "rejected_by_reason": [],
+          "rejected_count": 0,
+          "release_id": "r1-4f8c697971e9e90d30128933844efad0712c6694334707c1252d6b102d0a3113",
+          "scope": "release",
+          "source_count": 4
+        },
+        {
+          "accepted_count": 4,
+          "reference_dates": [
+            "2023-01-01"
+          ],
+          "rejected_by_reason": [],
+          "rejected_count": 0,
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+          "scope": "release",
+          "source_count": 4
+        }
+      ],
+      "data_kind": "synthetic",
+      "empty": false,
+      "limitations": [
+        {
+          "code": "coverage_release_wide",
+          "evidence_ref": null,
+          "message": "Accepted and rejected totals refer to the entire release, not the selected cohort."
+        }
+      ],
+      "median_delta_eur_per_m2": "100.00",
+      "median_delta_percent": "50.00",
+      "methodology_path": "/api/v1/methodology",
+      "metric_version": "brw-unweighted-v1",
+      "normalized_spec": {
+        "a": {
+          "land_use_codes": [
+            "RES"
+          ],
+          "municipality_ids": [
+            "00000001"
+          ],
+          "reference_dates": [
+            "2023-01-01"
+          ]
+        },
+        "b": {
+          "land_use_codes": [
+            "RES"
+          ],
+          "municipality_ids": [
+            "00000001"
+          ],
+          "reference_dates": [
+            "2024-01-01"
+          ]
+        },
+        "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55"
+      },
+      "observation_count": 4,
+      "operation": "compare",
+      "releases": [
+        {
+          "reference_date": "2023-01-01",
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760"
+        },
+        {
+          "reference_date": "2024-01-01",
+          "release_id": "r1-4f8c697971e9e90d30128933844efad0712c6694334707c1252d6b102d0a3113"
+        }
+      ],
+      "resolved_cohorts": [
+        {
+          "land_use_codes": [
+            "RES"
+          ],
+          "mapping_version": null,
+          "reference_date": "2023-01-01",
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+          "side": "a"
+        },
+        {
+          "land_use_codes": [
+            "RES"
+          ],
+          "mapping_version": null,
+          "reference_date": "2024-01-01",
+          "release_id": "r1-4f8c697971e9e90d30128933844efad0712c6694334707c1252d6b102d0a3113",
+          "side": "b"
+        }
+      ],
+      "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55",
+      "units": "EUR/m2"
+    }
+  },
+  "distribution": {
+    "csv": "snapshot_id,analysis_id,contract_version,metric_version,data_kind,release_id,reference_date,bin_kind,lower,upper,upper_inclusive,observation_count,limitation_codes\ns1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55,a1-0dac5225acb64595e35df48b14ef2e3c3974d799351649c990dad6770f793c91,v1,brw-unweighted-v1,synthetic,r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760,2023-01-01,underflow,,100,false,0,coverage_release_wide\ns1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55,a1-0dac5225acb64595e35df48b14ef2e3c3974d799351649c990dad6770f793c91,v1,brw-unweighted-v1,synthetic,r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760,2023-01-01,bin,100,200,false,1,coverage_release_wide\ns1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55,a1-0dac5225acb64595e35df48b14ef2e3c3974d799351649c990dad6770f793c91,v1,brw-unweighted-v1,synthetic,r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760,2023-01-01,bin,200,300,true,1,coverage_release_wide\ns1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55,a1-0dac5225acb64595e35df48b14ef2e3c3974d799351649c990dad6770f793c91,v1,brw-unweighted-v1,synthetic,r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760,2023-01-01,overflow,300,,false,0,coverage_release_wide\n",
+    "csv_sha256": "de8c1f3e559c00b9418fb17f83ee895ca422de95cab9d43263b78041fe023262",
+    "request": {
+      "edges": [
+        "100",
+        "200",
+        "300"
+      ],
+      "land_use_codes": [
+        "RES"
+      ],
+      "municipality_ids": [
+        "00000001"
+      ],
+      "reference_dates": [
+        "2023-01-01"
+      ],
+      "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55"
+    },
+    "response": {
+      "analysis_id": "a1-0dac5225acb64595e35df48b14ef2e3c3974d799351649c990dad6770f793c91",
+      "bins": [
+        {
+          "lower": "100",
+          "observation_count": 1,
+          "upper": "200",
+          "upper_inclusive": false
+        },
+        {
+          "lower": "200",
+          "observation_count": 1,
+          "upper": "300",
+          "upper_inclusive": true
+        }
+      ],
+      "contract_version": "v1",
+      "coverage": [
+        {
+          "accepted_count": 4,
+          "reference_dates": [
+            "2023-01-01"
+          ],
+          "rejected_by_reason": [],
+          "rejected_count": 0,
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+          "scope": "release",
+          "source_count": 4
+        }
+      ],
+      "data_kind": "synthetic",
+      "edges": [
+        "100",
+        "200",
+        "300"
+      ],
+      "empty": false,
+      "limitations": [
+        {
+          "code": "coverage_release_wide",
+          "evidence_ref": null,
+          "message": "Accepted and rejected totals refer to the entire release, not the selected cohort."
+        }
+      ],
+      "methodology_path": "/api/v1/methodology",
+      "metric_version": "brw-unweighted-v1",
+      "normalized_spec": {
+        "edges": [
+          "100",
+          "200",
+          "300"
+        ],
+        "land_use_codes": [
+          "RES"
+        ],
+        "municipality_ids": [
+          "00000001"
+        ],
+        "reference_dates": [
+          "2023-01-01"
+        ],
+        "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55"
+      },
+      "observation_count": 2,
+      "operation": "distribution",
+      "overflow_count": 0,
+      "releases": [
+        {
+          "reference_date": "2023-01-01",
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760"
+        }
+      ],
+      "resolved_cohorts": [
+        {
+          "land_use_codes": [
+            "RES"
+          ],
+          "mapping_version": null,
+          "reference_date": "2023-01-01",
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+          "side": "selection"
+        }
+      ],
+      "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55",
+      "underflow_count": 0,
+      "units": "EUR/m2"
+    }
+  }
+}

@@ -1,0 +1,518 @@
+"""Read-only PropMetrics v1 service. Run on loopback; no legacy application mounted."""
+
+import os
+import json
+import anyio
+import secrets
+import time
+from collections import OrderedDict
+from typing import Annotated
+from uuid import uuid4
+
+import duckdb
+from fastapi import FastAPI, Query
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import Response, JSONResponse
+from starlette.exceptions import HTTPException
+from starlette.requests import ClientDisconnect
+
+from .deadline import deadline, check_deadline
+from .analytics import Analysis, analyze, COVERAGE_LIMIT
+from .contracts import AggregateSpec, HistogramSpec, CompareSpec, ContractError
+from .cursors import Cursors
+from .export import ExportRequest, export_analysis
+from .identity import canonical, parse_date
+from .storage import Store, hash_id, load_json
+from . import responses as dto
+
+MAX_BODY = 64 * 1024
+MAX_JSON = 2 * 1024 * 1024
+STATUS = {
+    "malformed_json": 400,
+    "invalid_cursor": 400,
+    "snapshot_not_found": 404,
+    "zone_not_found": 404,
+    "route_not_found": 404,
+    "method_not_allowed": 405,
+    "limit_exceeded": 413,
+    "unsupported_media_type": 415,
+    "invalid_request": 422,
+    "invalid_selection": 422,
+    "unsupported_date": 422,
+    "unsupported_operation": 422,
+    "rate_limited": 429,
+    "concurrency_limited": 429,
+    "not_ready": 503,
+    "resource_unavailable": 503,
+    "deadline_exceeded": 504,
+    "internal_error": 500,
+}
+MESSAGES = {
+    "invalid_selection": "Selection is not valid for this snapshot.",
+    "unsupported_date": "Reference date is not available in this snapshot.",
+    "invalid_request": "Request does not match the v1 contract.",
+    "snapshot_not_found": "Snapshot is not retained.",
+    "invalid_cursor": "Cursor is invalid, mismatched or expired.",
+    "not_ready": "No verified active snapshot is ready.",
+    "resource_unavailable": "Verified data or query resources are unavailable.",
+    "internal_error": "Unexpected service failure.",
+}
+
+
+def error(request, code, details=None):
+    status = STATUS[code]
+    request_id = getattr(request.state, "request_id", uuid4().hex)
+    return JSONResponse(
+        status_code=status,
+        content={
+            "error": {
+                "code": code,
+                "message": MESSAGES.get(
+                    code, code.replace("_", " ").capitalize() + "."
+                ),
+                "details": details or [],
+                "request_id": request_id,
+                "retryable": status in (429, 503, 504),
+            }
+        },
+        headers={"Retry-After": "1"} if status == 429 else {},
+    )
+
+
+def bounded(model, data):
+    check_deadline()
+    # Request models contain optional selectors; preserve omissions in normalized_spec,
+    # while retaining nullable metric and evidence fields in the response.
+    model.model_validate(data)
+    raw = canonical(data)
+    if len(raw) > MAX_JSON:
+        raise ContractError("limit_exceeded", "response", "max_json_bytes")
+    return Response(raw, media_type="application/json")
+
+
+def snapshot_analysis(store, sid):
+    try:
+        hash_id(sid, "s1")
+    except ValueError:
+        raise ContractError(
+            "invalid_request", "snapshot_id", "invalid_identity"
+        ) from None
+    return Analysis(store, sid)
+
+
+def create_app(
+    root,
+    *,
+    rate=10.0,
+    burst=30,
+    max_concurrent=4,
+    analysis_seconds=10,
+    export_seconds=30,
+):
+    app = FastAPI(
+        title="PropMetrics",
+        version="2.0.0",
+        docs_url=None,
+        redoc_url=None,
+        responses={
+            status: {"model": dto.ErrorResponse}
+            for status in sorted(set(STATUS.values()))
+        },
+    )
+    store = Store(root)
+    cursors = Cursors(secrets.token_bytes(32))
+    buckets = OrderedDict()
+    active = 0
+
+    @app.middleware("http")
+    async def guard(request, call_next):
+        nonlocal active
+        request.state.request_id = uuid4().hex
+        expensive = (
+            request.url.path.startswith("/api/v1/")
+            or request.url.path == "/health/ready"
+        )
+        if not expensive:
+            return await call_next(request)
+        # Direct peer only, never trust arbitrary forwarded IP headers.
+        now = time.monotonic()
+        peer = request.client.host if request.client else "unknown"
+        tokens, previous = buckets.pop(peer, (burst, now))
+        tokens = min(burst, tokens + (now - previous) * rate)
+        buckets[peer] = (max(0, tokens - 1), now)
+        if len(buckets) > 1024:
+            buckets.popitem(last=False)
+        if tokens < 1:
+            return error(request, "rate_limited")
+        if active >= max_concurrent:
+            return error(request, "concurrency_limited")
+        active += 1
+        token = deadline.set(
+            time.monotonic()
+            + (
+                export_seconds
+                if request.url.path == "/api/v1/export"
+                else analysis_seconds
+            )
+        )
+        try:
+            if len(request.url.query) > 8192:
+                return error(request, "limit_exceeded")
+            query_fields = {
+                "/api/v1/datasets": {"page_size", "cursor"},
+                "/api/v1/municipalities": {
+                    "snapshot_id",
+                    "reference_date",
+                    "q",
+                    "page_size",
+                    "cursor",
+                },
+                "/api/v1/land-uses": {
+                    "snapshot_id",
+                    "reference_date",
+                    "page_size",
+                    "cursor",
+                },
+            }.get(request.url.path, set())
+            query = request.query_params.multi_items()
+            if len(query) != len({k for k, _ in query}) or any(
+                k not in query_fields for k, _ in query
+            ):
+                return error(
+                    request,
+                    "invalid_request",
+                    [{"field": "query", "reason": "unknown_or_duplicate_parameter"}],
+                )
+            if len(request.query_params.get("cursor", "")) > 2048:
+                return error(request, "invalid_cursor")
+            if request.method == "POST":
+                if (
+                    request.headers.get("content-type", "")
+                    .split(";")[0]
+                    .strip()
+                    .lower()
+                    != "application/json"
+                ):
+                    return error(request, "unsupported_media_type")
+                chunks = bytearray()
+                try:
+                    with anyio.fail_after(analysis_seconds):
+                        async for chunk in request.stream():
+                            if len(chunks) + len(chunk) > MAX_BODY:
+                                return error(request, "limit_exceeded")
+                            chunks.extend(chunk)
+                except TimeoutError:
+                    return error(request, "deadline_exceeded")
+                except ClientDisconnect:
+                    return error(request, "invalid_request")
+                # Starlette's cached request body is replayed by BaseHTTPMiddleware.
+                request._body = bytes(chunks)
+                try:
+
+                    def unique(pairs):
+                        obj = dict(pairs)
+                        if len(obj) != len(pairs):
+                            raise ValueError("duplicate key")
+                        return obj
+
+                    def nonfinite(_):
+                        raise ValueError("nonfinite")
+
+                    json.loads(
+                        request._body,
+                        object_pairs_hook=unique,
+                        parse_constant=nonfinite,
+                    )
+                except (ValueError, RecursionError):
+                    return error(request, "malformed_json")
+            try:
+                check_deadline()
+                response = await call_next(request)
+                check_deadline()
+            except ContractError as exc:
+                return error(request, exc.code)
+            except Exception as exc:
+                return await unexpected(request, exc)
+            response.headers["X-Request-Id"] = request.state.request_id
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            return response
+        finally:
+            deadline.reset(token)
+            active -= 1
+
+    @app.exception_handler(ContractError)
+    async def domain(request, exc):
+        return error(
+            request,
+            exc.code,
+            [{"field": exc.field, "reason": exc.reason}] if exc.field else [],
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid(request, exc):
+        issues = exc.errors()
+        code = (
+            "malformed_json"
+            if any(x["type"] == "json_invalid" for x in issues)
+            else "invalid_request"
+        )
+        details = [
+            {
+                "field": ".".join(
+                    str(p) for p in x["loc"] if p not in ("body", "query", "path")
+                ),
+                "reason": x["type"],
+            }
+            for x in issues[:20]
+        ]
+        return error(request, code, details)
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request, exc):
+        return error(
+            request,
+            {404: "route_not_found", 405: "method_not_allowed"}.get(
+                exc.status_code, "internal_error"
+            ),
+        )
+
+    @app.exception_handler(Exception)
+    async def unexpected(request, exc):
+        if isinstance(exc, (OSError, duckdb.Error)) or (
+            isinstance(exc, ValueError) and str(exc).startswith("corrupt_")
+        ):
+            return error(request, "resource_unavailable")
+        return error(request, "internal_error")
+
+    @app.get("/health/live", response_model=dto.Live)
+    def live():
+        return {"status": "alive"}
+
+    @app.get("/health/ready", response_model=dto.Ready)
+    def ready():
+        try:
+            snap = store.active()
+        except (OSError, ValueError, KeyError):
+            raise ContractError("not_ready") from None
+        return {
+            "status": "ready",
+            "snapshot_id": snap["snapshot_id"],
+            "contract_version": "v1",
+        }
+
+    @app.get("/api/v1/datasets", response_model=dto.Datasets)
+    def datasets(
+        page_size: Annotated[int, Query(ge=1, le=500)] = 100,
+        cursor: Annotated[str | None, Query(max_length=2048)] = None,
+    ):
+        generation, catalog = store.catalog()
+
+        def item(sid):
+            check_deadline()
+            identity = store.snapshot(sid, catalog=catalog)["identity"]
+            return dict(
+                snapshot_id=sid,
+                data_kind=identity["data_kind"],
+                release_ids=identity["release_ids"],
+                reference_dates=[
+                    r["reference_date"] for r in identity["date_releases"]
+                ],
+            )
+
+        metadata = dict(
+            active_snapshot_id=catalog["active_snapshot_id"],
+            catalog_generation=generation,
+        )
+        page = cursors.page(
+            catalog["snapshots"],
+            ["datasets", generation],
+            page_size,
+            cursor,
+            transform=item,
+            fits=lambda page: len(canonical(dict(**page, **metadata))) <= MAX_JSON,
+        )
+        return bounded(dto.Datasets, dict(**page, **metadata))
+
+    @app.get("/api/v1/datasets/{snapshot_id}", response_model=dto.DatasetDetail)
+    def dataset(snapshot_id: str):
+        analysis = snapshot_analysis(store, snapshot_id)
+        snapshot = analysis.snapshot
+        identity = snapshot["identity"]
+        releases = []
+        for rid in identity["release_ids"]:
+            m = load_json(store.release_path(rid) / "manifest.json")
+            releases.append(
+                dict(
+                    release_id=rid,
+                    **{
+                        k: m["identity"][k]
+                        for k in (
+                            "schema_version",
+                            "processing_version",
+                            "mapping_version",
+                        )
+                    },
+                    **{
+                        k: m[k]
+                        for k in (
+                            "reference_dates",
+                            "source_crs",
+                            "analysis_crs",
+                            "display_crs",
+                            "sources",
+                        )
+                    },
+                    artifact_sha256=[
+                        dict(kind=k, sha256=v)
+                        for k, v in sorted(m["artifacts"].items())
+                    ],
+                    quality_report_sha256=m["artifacts"]["quality.json"],
+                )
+            )
+        return bounded(
+            dto.DatasetDetail,
+            dict(
+                snapshot_id=snapshot_id,
+                data_kind=identity["data_kind"],
+                date_releases=identity["date_releases"],
+                releases=releases,
+                coverage=analysis.coverage(identity["date_releases"]),
+                comparability_evidence=snapshot["compatibility"],
+                default_cohorts=snapshot["default_cohorts"],
+                limitations=[COVERAGE_LIMIT],
+            ),
+        )
+
+    def dictionary(snapshot_id, reference_date, kind, page_size, cursor, q=""):
+        try:
+            parse_date(reference_date)
+        except ValueError:
+            raise ContractError(
+                "invalid_request", "reference_date", "invalid_date"
+            ) from None
+        analysis = snapshot_analysis(store, snapshot_id)
+        if reference_date not in analysis.dates:
+            raise ContractError("unsupported_date", "reference_date", "unknown_date")
+        rid = analysis.dates[reference_date]
+        id_key = "municipality_id" if kind == "municipalities" else "land_use_code"
+        items = [
+            {id_key: k, **v}
+            for k, v in sorted(analysis.dictionary(rid)[kind].items())
+            if not q
+            or q.casefold() in k.casefold()
+            or q.casefold() in v["name"].casefold()
+        ]
+        metadata = dict(
+            snapshot_id=snapshot_id, reference_date=reference_date, release_id=rid
+        )
+        page = cursors.page(
+            items,
+            [kind, snapshot_id, reference_date, q],
+            page_size,
+            cursor,
+            fits=lambda page: len(canonical(dict(**page, **metadata))) <= MAX_JSON,
+        )
+        return bounded(
+            dto.Municipalities if kind == "municipalities" else dto.LandUses,
+            dict(**page, **metadata),
+        )
+
+    @app.get("/api/v1/municipalities", response_model=dto.Municipalities)
+    def municipalities(
+        snapshot_id: str,
+        reference_date: str,
+        q: Annotated[str, Query(max_length=100)] = "",
+        page_size: Annotated[int, Query(ge=1, le=500)] = 100,
+        cursor: Annotated[str | None, Query(max_length=2048)] = None,
+    ):
+        return dictionary(
+            snapshot_id, reference_date, "municipalities", page_size, cursor, q
+        )
+
+    @app.get("/api/v1/land-uses", response_model=dto.LandUses)
+    def land_uses(
+        snapshot_id: str,
+        reference_date: str,
+        page_size: Annotated[int, Query(ge=1, le=500)] = 100,
+        cursor: Annotated[str | None, Query(max_length=2048)] = None,
+    ):
+        return dictionary(snapshot_id, reference_date, "land_uses", page_size, cursor)
+
+    @app.get("/api/v1/methodology", response_model=dto.Methodology)
+    def methodology():
+        return dict(
+            contract_version="v1",
+            metric_version="brw-unweighted-v1",
+            units="EUR/m2",
+            metric_definitions=[
+                dict(name=k, description=v)
+                for k, v in [
+                    (
+                        "observation_count",
+                        "Count of accepted zone observations, not persistent zones.",
+                    ),
+                    ("min", "Smallest reference value."),
+                    ("p25", "Inclusive linear 25th percentile."),
+                    ("median", "Inclusive linear 50th percentile."),
+                    ("p75", "Inclusive linear 75th percentile."),
+                    ("max", "Largest reference value."),
+                ]
+            ],
+            cohort_policy="Unweighted zone reference values, not transaction prices; dates stay separate. Comparisons require reviewed cohort equivalence.",
+            rounding_policy="Exact decimal computation; half-even rounding to two decimal places for metrics.",
+            limitations=[COVERAGE_LIMIT],
+        )
+
+    @app.post("/api/v1/aggregate", response_model=dto.AggregateResult)
+    def aggregate(spec: AggregateSpec):
+        return bounded(
+            dto.AggregateResult,
+            analyze(store, "aggregate", spec.model_dump(exclude_none=True)),
+        )
+
+    @app.post("/api/v1/distribution", response_model=dto.DistributionResult)
+    def distribution(spec: HistogramSpec):
+        return bounded(
+            dto.DistributionResult,
+            analyze(store, "distribution", spec.model_dump(exclude_none=True)),
+        )
+
+    @app.post("/api/v1/compare", response_model=dto.CompareResult)
+    def compare(spec: CompareSpec):
+        return bounded(
+            dto.CompareResult,
+            analyze(store, "compare", spec.model_dump(exclude_none=True)),
+        )
+
+    @app.post(
+        "/api/v1/export",
+        response_class=Response,
+        responses={
+            200: {
+                "content": {"text/csv": {"schema": {"type": "string"}}},
+                "headers": {
+                    key: {"schema": {"type": "string"}}
+                    for key in (
+                        "X-Analysis-Id",
+                        "X-Snapshot-Id",
+                        "X-Contract-Version",
+                        "X-Metric-Version",
+                        "X-Row-Count",
+                        "X-CSV-SHA256",
+                        "Content-Disposition",
+                        "Content-Length",
+                    )
+                },
+            }
+        },
+    )
+    def export(spec: ExportRequest):
+        data, headers = export_analysis(store, spec)
+        check_deadline()
+        return Response(data, headers=headers, media_type="text/csv")
+
+    return app
+
+
+app = create_app(os.environ.get("PROPMETRICS_DATA_ROOT", "data/v2-fixture"))

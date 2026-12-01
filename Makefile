@@ -43,3 +43,14 @@ check-v2:
 
 fixture-v2:
 	.venv/bin/python -m propmetrics.fixture
+
+.PHONY: serve-v2 openapi-v2
+serve-v2:
+	.venv/bin/python -m uvicorn propmetrics.api:app --host 127.0.0.1 --port 8000 --no-proxy-headers
+
+openapi-v2:
+	.venv/bin/python -m propmetrics.openapi
+
+.PHONY: smoke-v2
+smoke-v2:
+	.venv/bin/python -m scripts.smoke_v2

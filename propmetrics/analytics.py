@@ -1,5 +1,9 @@
 """Snapshot-bound analytical core. No HTTP, UI or agent-specific computations."""
 
+from contextlib import contextmanager
+from threading import Timer
+from .deadline import remaining, check_deadline
+
 from decimal import Decimal, localcontext, ROUND_HALF_EVEN
 
 import duckdb
@@ -53,8 +57,10 @@ def public_metrics(n, values):
     }
 
 
+@contextmanager
 def connection():
-    return duckdb.connect(
+    check_deadline()
+    conn = duckdb.connect(
         config={
             "threads": 2,
             "memory_limit": "256MB",
@@ -64,6 +70,25 @@ def connection():
             "max_temp_directory_size": "512MB",
         }
     )
+
+    timer = None
+    try:
+        left = remaining()
+        if left is not None:
+            check_deadline()
+            timer = Timer(left, conn.interrupt)
+            timer.daemon = True
+            timer.start()
+        yield conn
+        check_deadline()
+    except duckdb.Error:
+        check_deadline()
+        raise
+    finally:
+        if timer is not None:
+            timer.cancel()
+            timer.join()
+        conn.close()
 
 
 class Analysis:

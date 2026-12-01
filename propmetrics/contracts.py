@@ -23,6 +23,37 @@ class ContractError(ValueError):
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
+    @classmethod
+    def __get_pydantic_json_schema__(cls, core_schema, handler):
+        schema = handler.resolve_ref_schema(handler(core_schema))
+        # Optional means omitted, never explicit null. Runtime validation below
+        # and this schema agree without sacrificing internal None defaults.
+        for field in schema.get("properties", {}).values():
+            if field.get("default", False) is None:
+                field.pop("default")
+                if "anyOf" in field:
+                    branches = [b for b in field["anyOf"] if b.get("type") != "null"]
+                    if len(branches) == 1:
+                        field.pop("anyOf")
+                        field.update(branches[0])
+                    else:
+                        field["anyOf"] = branches
+        properties = schema.get("properties", {})
+        if "municipality_ids" in properties:
+            schema["allOf"] = [
+                {
+                    "oneOf": [
+                        {"required": [a], "not": {"required": [b]}},
+                        {"required": [b], "not": {"required": [a]}},
+                    ]
+                }
+                for a, b in (
+                    ("municipality_ids", "all_municipalities"),
+                    ("land_use_codes", "canonical_cohort_id"),
+                )
+            ]
+        return schema
+
     @model_validator(mode="before")
     @classmethod
     def reject_nulls(cls, value):
