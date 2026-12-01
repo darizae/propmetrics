@@ -154,29 +154,31 @@ def csv_value(key, value):
 def encode_csv(result):
     columns = PREFIX + COLUMNS[result["operation"]] + ["limitation_codes"]
     # Bounded in-memory spool, preflight every row and byte before sending.
-    spool = io.BytesIO()
+    with io.BytesIO() as spool:
 
-    def quote(value):
-        value = str(value)
-        if any(c in value for c in (",", '"', "\r", "\n")):
-            return '"' + value.replace('"', '""') + '"'
-        return value
+        def quote(value):
+            value = str(value)
+            if any(c in value for c in (",", '"', "\r", "\n")):
+                return '"' + value.replace('"', '""') + '"'
+            return value
 
-    def append(values):
-        check_deadline()
-        data = (",".join(quote(v) for v in values) + "\n").encode("utf-8")
-        if spool.tell() + len(data) > MAX_BYTES:
-            raise ContractError("limit_exceeded", "export", "max_csv_bytes")
-        spool.write(data)
+        def append(values):
+            check_deadline()
+            data = (",".join(quote(v) for v in values) + "\n").encode("utf-8")
+            if spool.tell() + len(data) > MAX_BYTES:
+                raise ContractError("limit_exceeded", "export", "max_csv_bytes")
+            spool.write(data)
 
-    append(columns)
-    count = 0
-    for row in rows(result):
-        count += 1
-        if count > MAX_ROWS:
-            raise ContractError("limit_exceeded", "export", "max_csv_rows")
-        append([csv_value(k, result[k] if k in PREFIX else row[k]) for k in columns])
-    data = spool.getvalue()
+        append(columns)
+        count = 0
+        for row in rows(result):
+            count += 1
+            if count > MAX_ROWS:
+                raise ContractError("limit_exceeded", "export", "max_csv_rows")
+            append(
+                [csv_value(k, result[k] if k in PREFIX else row[k]) for k in columns]
+            )
+        data = spool.getvalue()
     headers = {
         "X-Analysis-Id": result["analysis_id"],
         "X-Snapshot-Id": result["snapshot_id"],

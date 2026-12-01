@@ -2,7 +2,7 @@
 
 from contextlib import contextmanager
 from threading import Timer
-from .deadline import remaining, check_deadline
+from .deadline import remaining, check_deadline, cancellation
 
 from decimal import Decimal, localcontext, ROUND_HALF_EVEN
 
@@ -77,19 +77,26 @@ def connection():
     )
 
     timer = None
+    signal = cancellation.get()
+    interrupt = conn.interrupt
     try:
+        if signal is not None:
+            signal.register(interrupt)
         left = remaining()
         if left is not None:
             check_deadline()
             timer = Timer(left, conn.interrupt)
             timer.daemon = True
             timer.start()
+        check_deadline()
         yield conn
         check_deadline()
     except duckdb.Error:
         check_deadline()
         raise
     finally:
+        if signal is not None:
+            signal.unregister(interrupt)
         if timer is not None:
             timer.cancel()
             timer.join()

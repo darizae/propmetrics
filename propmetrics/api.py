@@ -17,9 +17,9 @@ from fastapi.responses import Response, JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 from starlette.exceptions import HTTPException
-from starlette.requests import ClientDisconnect
+from starlette.requests import ClientDisconnect, Request
 
-from .deadline import deadline, check_deadline
+from .deadline import deadline, check_deadline, cancellation, Cancellation, remaining
 from .analytics import Analysis, analyze, COVERAGE_LIMIT, OFFICIAL_LIMIT
 from .contracts import (
     AggregateSpec,
@@ -101,6 +101,31 @@ def bounded(model, data):
     return Response(raw, media_type="application/json")
 
 
+class CSVResponse(Response):
+    """Send fully preflighted CSV in bounded chunks with transport backpressure."""
+
+    async def __call__(self, scope, receive, send):
+        await send(
+            {
+                "type": "http.response.start",
+                "status": self.status_code,
+                "headers": self.raw_headers,
+            }
+        )
+        signal = cancellation.get()
+        for offset in range(0, len(self.body), 64 * 1024):
+            if signal is not None and signal.event.is_set():
+                return
+            await send(
+                {
+                    "type": "http.response.body",
+                    "body": self.body[offset : offset + 64 * 1024],
+                    "more_body": True,
+                }
+            )
+        await send({"type": "http.response.body", "body": b"", "more_body": False})
+
+
 def snapshot_analysis(store, sid):
     try:
         hash_id(sid, "s1")
@@ -135,163 +160,236 @@ def create_app(
     buckets = OrderedDict()
     active = 0
 
-    @app.middleware("http")
-    async def guard(request, call_next):
-        nonlocal active
-        request.state.request_id = uuid4().hex
-        expensive = (
-            request.url.path.startswith("/api/v1/")
-            or request.url.path == "/health/ready"
+    async def preflight(request):
+        if len(request.url.query) > 8192:
+            return error(request, "limit_exceeded")
+        query_fields = {
+            "/api/v1/datasets": {"page_size", "cursor"},
+            "/api/v1/municipalities": {
+                "snapshot_id",
+                "reference_date",
+                "q",
+                "page_size",
+                "cursor",
+            },
+            "/api/v1/land-uses": {
+                "snapshot_id",
+                "reference_date",
+                "page_size",
+                "cursor",
+            },
+        }.get(
+            request.url.path,
+            {"snapshot_id"}
+            if request.url.path.startswith("/api/v1/zones/")
+            and request.method == "GET"
+            and len(request.url.path.split("/")) == 7
+            else set(),
         )
-        if not expensive:
-            return await call_next(request)
-        # Direct peer only, never trust arbitrary forwarded IP headers.
-        now = time.monotonic()
-        peer = request.client.host if request.client else "unknown"
-        tokens, previous = buckets.pop(peer, (burst, now))
-        tokens = min(burst, tokens + (now - previous) * rate)
-        buckets[peer] = (max(0, tokens - 1), now)
-        if len(buckets) > 1024:
-            buckets.popitem(last=False)
-        if tokens < 1:
-            return error(request, "rate_limited")
-        if active >= max_concurrent:
-            return error(request, "concurrency_limited")
-        active += 1
-        token = deadline.set(
-            time.monotonic()
-            + (
-                export_seconds
-                if request.url.path == "/api/v1/export"
-                else analysis_seconds
+        query = request.query_params.multi_items()
+        if len(query) != len({k for k, _ in query}) or any(
+            k not in query_fields for k, _ in query
+        ):
+            return error(
+                request,
+                "invalid_request",
+                [{"field": "query", "reason": "unknown_or_duplicate_parameter"}],
             )
-        )
-        try:
-            if len(request.url.query) > 8192:
-                return error(request, "limit_exceeded")
-            query_fields = {
-                "/api/v1/datasets": {"page_size", "cursor"},
-                "/api/v1/municipalities": {
-                    "snapshot_id",
-                    "reference_date",
-                    "q",
-                    "page_size",
-                    "cursor",
-                },
-                "/api/v1/land-uses": {
-                    "snapshot_id",
-                    "reference_date",
-                    "page_size",
-                    "cursor",
-                },
-            }.get(
-                request.url.path,
-                {"snapshot_id"}
-                if request.url.path.startswith("/api/v1/zones/")
-                and request.method == "GET"
-                and len(request.url.path.split("/")) == 7
-                else set(),
-            )
-            query = request.query_params.multi_items()
-            if len(query) != len({k for k, _ in query}) or any(
-                k not in query_fields for k, _ in query
+        if len(request.query_params.get("cursor", "")) > 2048:
+            return error(request, "invalid_cursor")
+        if request.method == "POST":
+            if (
+                request.headers.get("content-type", "").split(";")[0].strip().lower()
+                != "application/json"
             ):
-                return error(
-                    request,
-                    "invalid_request",
-                    [{"field": "query", "reason": "unknown_or_duplicate_parameter"}],
+                return error(request, "unsupported_media_type")
+            chunks = bytearray()
+            try:
+                with anyio.fail_after(min(analysis_seconds, remaining())):
+                    async for chunk in request.stream():
+                        if len(chunks) + len(chunk) > MAX_BODY:
+                            return error(request, "limit_exceeded")
+                        chunks.extend(chunk)
+            except TimeoutError:
+                return error(request, "deadline_exceeded")
+            except ClientDisconnect:
+                return error(request, "invalid_request")
+            # Replay only the bounded validated bytes to the downstream ASGI app.
+            request._body = bytes(chunks)
+            try:
+
+                def unique(pairs):
+                    obj = dict(pairs)
+                    if len(obj) != len(pairs):
+                        raise ValueError("duplicate key")
+                    return obj
+
+                def nonfinite(_):
+                    raise ValueError("nonfinite")
+
+                parsed = json.loads(
+                    request._body,
+                    object_pairs_hook=unique,
+                    parse_constant=nonfinite,
+                    parse_float=Decimal,
                 )
-            if len(request.query_params.get("cursor", "")) > 2048:
-                return error(request, "invalid_cursor")
-            if request.method == "POST":
-                if (
-                    request.headers.get("content-type", "")
-                    .split(";")[0]
-                    .strip()
-                    .lower()
-                    != "application/json"
-                ):
-                    return error(request, "unsupported_media_type")
-                chunks = bytearray()
-                try:
-                    with anyio.fail_after(analysis_seconds):
-                        async for chunk in request.stream():
-                            if len(chunks) + len(chunk) > MAX_BODY:
-                                return error(request, "limit_exceeded")
-                            chunks.extend(chunk)
-                except TimeoutError:
-                    return error(request, "deadline_exceeded")
-                except ClientDisconnect:
-                    return error(request, "invalid_request")
-                # Starlette's cached request body is replayed by BaseHTTPMiddleware.
-                request._body = bytes(chunks)
-                try:
-
-                    def unique(pairs):
-                        obj = dict(pairs)
-                        if len(obj) != len(pairs):
-                            raise ValueError("duplicate key")
-                        return obj
-
-                    def nonfinite(_):
-                        raise ValueError("nonfinite")
-
-                    parsed = json.loads(
-                        request._body,
-                        object_pairs_hook=unique,
-                        parse_constant=nonfinite,
-                        parse_float=Decimal,
+            except (ValueError, RecursionError, DecimalException):
+                return error(request, "malformed_json")
+            if isinstance(parsed, dict):
+                spatial = (
+                    parsed
+                    if request.url.path == "/api/v1/zones/query"
+                    else (
+                        parsed.get("spec")
+                        if request.url.path == "/api/v1/export"
+                        and parsed.get("operation") == "zones"
+                        else None
                     )
-                except (ValueError, RecursionError, DecimalException):
-                    return error(request, "malformed_json")
-                if isinstance(parsed, dict):
-                    spatial = (
-                        parsed
-                        if request.url.path == "/api/v1/zones/query"
-                        else (
-                            parsed.get("spec")
-                            if request.url.path == "/api/v1/export"
-                            and parsed.get("operation") == "zones"
-                            else None
+                )
+                if request.url.path == "/api/v1/zones/query":
+                    cursor_value = parsed.get("cursor")
+                    if (
+                        isinstance(cursor_value, str)
+                        and not 1 <= len(cursor_value) <= 2048
+                    ):
+                        return error(request, "invalid_cursor")
+                if isinstance(spatial, dict) and "bbox" in spatial:
+                    try:
+                        validate_bbox(spatial["bbox"])
+                    except ValueError:
+                        return error(
+                            request,
+                            "invalid_request",
+                            [
+                                {
+                                    "field": "bbox",
+                                    "reason": "invalid_extent_or_precision",
+                                }
+                            ],
                         )
-                    )
-                    if request.url.path == "/api/v1/zones/query":
-                        cursor_value = parsed.get("cursor")
-                        if (
-                            isinstance(cursor_value, str)
-                            and not 1 <= len(cursor_value) <= 2048
-                        ):
-                            return error(request, "invalid_cursor")
-                    if isinstance(spatial, dict) and "bbox" in spatial:
-                        try:
-                            validate_bbox(spatial["bbox"])
-                        except ValueError:
-                            return error(
-                                request,
-                                "invalid_request",
-                                [
-                                    {
-                                        "field": "bbox",
-                                        "reason": "invalid_extent_or_precision",
-                                    }
-                                ],
-                            )
+
+    class Guard:
+        """Hold admission through actual ASGI send and worker cleanup."""
+
+        def __init__(self, app):
+            self.app = app
+
+        async def __call__(self, scope, receive, send):
+            nonlocal active
+            if scope["type"] != "http" or not (
+                scope["path"].startswith("/api/v1/") or scope["path"] == "/health/ready"
+            ):
+                await self.app(scope, receive, send)
+                return
+            request = Request(scope, receive)
+            request.state.request_id = uuid4().hex
+
+            async def send_headers(message):
+                if message["type"] == "http.response.start":
+                    message["headers"] = [
+                        *message.get("headers", []),
+                        (b"x-request-id", request.state.request_id.encode()),
+                        (b"cache-control", b"no-store"),
+                        (b"x-content-type-options", b"nosniff"),
+                    ]
+                await send(message)
+
+            # Direct peer only; never trust supplied forwarding headers.
+            now = time.monotonic()
+            peer = request.client.host if request.client else "unknown"
+            tokens, previous = buckets.pop(peer, (burst, now))
+            tokens = min(burst, tokens + (now - previous) * rate)
+            buckets[peer] = (max(0, tokens - 1), now)
+            if len(buckets) > 1024:
+                buckets.popitem(last=False)
+            if tokens < 1:
+                await error(request, "rate_limited")(scope, receive, send_headers)
+                return
+            if active >= max_concurrent:
+                await error(request, "concurrency_limited")(
+                    scope, receive, send_headers
+                )
+                return
+            active += 1
+            token = deadline.set(
+                time.monotonic()
+                + (
+                    export_seconds
+                    if scope["path"] == "/api/v1/export"
+                    else analysis_seconds
+                )
+            )
+            signal = Cancellation()
+            cancel_token = cancellation.set(signal)
+            disconnected = anyio.Event()
+            replayed = False
+            replaced = False
+            started = False
+            successful = False
+
+            async def watch_disconnect():
+                while True:
+                    message = await receive()
+                    if message["type"] == "http.disconnect":
+                        signal.cancel()
+                        disconnected.set()
+                        return
+
+            async def replay():
+                nonlocal replayed
+                if not replayed:
+                    replayed = True
+                    return {
+                        "type": "http.request",
+                        "body": getattr(request, "_body", b""),
+                        "more_body": False,
+                    }
+                await disconnected.wait()
+                return {"type": "http.disconnect"}
+
+            async def guarded_send(message):
+                nonlocal replaced, started, successful
+                if disconnected.is_set() or replaced:
+                    return
+                if message["type"] == "http.response.start":
+                    # Expiration before headers can still return a typed error.
+                    if message["status"] < 400 and remaining() <= 0:
+                        replaced = True
+                        await error(request, "deadline_exceeded")(
+                            scope, replay, send_headers
+                        )
+                        return
+                    started = True
+                    successful = message["status"] < 400
+                # A stalled transport after successful headers must abort rather
+                # than emit a second response or release a still-running worker.
+                with anyio.fail_after(remaining() if successful else 1):
+                    await send_headers(message)
 
             try:
-                check_deadline()
-                response = await call_next(request)
-                check_deadline()
-            except ContractError as exc:
-                return error(request, exc.code)
-            except Exception as exc:
-                return await unexpected(request, exc)
-            response.headers["X-Request-Id"] = request.state.request_id
-            response.headers["Cache-Control"] = "no-store"
-            response.headers["X-Content-Type-Options"] = "nosniff"
-            return response
-        finally:
-            deadline.reset(token)
-            active -= 1
+                rejection = await preflight(request)
+                if rejection is not None:
+                    await rejection(scope, receive, send_headers)
+                    return
+                async with anyio.create_task_group() as group:
+                    group.start_soon(watch_disconnect)
+                    try:
+                        await self.app(scope, replay, guarded_send)
+                    except Exception as exc:
+                        if started or replaced:
+                            raise
+                        if not disconnected.is_set():
+                            await (await unexpected(request, exc))(
+                                scope, replay, guarded_send
+                            )
+                    finally:
+                        group.cancel_scope.cancel()
+            finally:
+                cancellation.reset(cancel_token)
+                deadline.reset(token)
+                active -= 1
+
+    app.add_middleware(Guard)
 
     @app.exception_handler(ContractError)
     async def domain(request, exc):
@@ -589,7 +687,7 @@ def create_app(
     def export(spec: ExportRequest):
         data, headers = export_analysis(store, spec)
         check_deadline()
-        return Response(data, headers=headers, media_type="text/csv")
+        return CSVResponse(data, headers=headers, media_type="text/csv")
 
     # Fixed local SPA entrypoints; never use arbitrary path fallback.
     ui = Path(__file__).resolve().parents[1] / "frontend" / "dist"
