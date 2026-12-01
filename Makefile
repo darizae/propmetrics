@@ -24,3 +24,20 @@ test:
 
 llm_accept:
 	. .venv/bin/activate; python -m scripts.llm_accept --base-url $${BASE_URL:-http://127.0.0.1:8000} --prompt "$${PROMPT:-Monthly since 2018}"
+
+# Isolated PropMetrics 2.0 foundation. Legacy targets remain for characterization.
+.PHONY: setup-v2 test-v2 check-v2 fixture-v2
+setup-v2:
+	python3.13 -m venv .venv
+	.venv/bin/python -m pip install -r requirements-v2.lock
+	.venv/bin/python -m pip check
+
+test-v2:
+	.venv/bin/python -m pytest -q tests_v2
+
+check-v2:
+	.venv/bin/ruff check propmetrics tests_v2
+	.venv/bin/ruff format --check propmetrics tests_v2
+
+fixture-v2:
+	.venv/bin/python -m propmetrics.fixture

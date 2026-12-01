@@ -1,0 +1,314 @@
+{
+  "data_kind": "synthetic",
+  "source_key": "fixture",
+  "source_crs": "EPSG:4326",
+  "reference_dates": [
+    "2023-01-01",
+    "2024-01-01"
+  ],
+  "dictionary": {
+    "municipalities": {
+      "00000001": {
+        "name": "Fictional municipality A",
+        "district": null,
+        "region": null
+      },
+      "00000002": {
+        "name": "Fictional municipality B",
+        "district": null,
+        "region": null
+      },
+      "00000003": {
+        "name": "Fictional municipality C",
+        "district": null,
+        "region": null
+      }
+    },
+    "land_uses": {
+      "RES": {
+        "label": "Residential (fictional)",
+        "taxonomy_version": "fixture-1",
+        "canonical_cohorts": []
+      },
+      "COM": {
+        "label": "Commercial (fictional)",
+        "taxonomy_version": "fixture-1",
+        "canonical_cohorts": []
+      }
+    }
+  },
+  "rows": [
+    {
+      "reference_date": "2023-01-01",
+      "source_zone_id": "z1",
+      "municipality_id": "00000001",
+      "land_use_code": "RES",
+      "eur_per_m2": "100",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              7,
+              51
+            ],
+            [
+              7.01,
+              51
+            ],
+            [
+              7.01,
+              51.01
+            ],
+            [
+              7,
+              51.01
+            ],
+            [
+              7,
+              51
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "reference_date": "2023-01-01",
+      "source_zone_id": "z2",
+      "municipality_id": "00000001",
+      "land_use_code": "RES",
+      "eur_per_m2": "300",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              7.02,
+              51
+            ],
+            [
+              7.03,
+              51
+            ],
+            [
+              7.03,
+              51.01
+            ],
+            [
+              7.02,
+              51.01
+            ],
+            [
+              7.02,
+              51
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "reference_date": "2023-01-01",
+      "source_zone_id": "z3",
+      "municipality_id": "00000002",
+      "land_use_code": "RES",
+      "eur_per_m2": "400",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              7.04,
+              51
+            ],
+            [
+              7.05,
+              51
+            ],
+            [
+              7.05,
+              51.01
+            ],
+            [
+              7.04,
+              51.01
+            ],
+            [
+              7.04,
+              51
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "reference_date": "2024-01-01",
+      "source_zone_id": "z1",
+      "municipality_id": "00000001",
+      "land_use_code": "RES",
+      "eur_per_m2": "150",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              7,
+              51
+            ],
+            [
+              7.01,
+              51
+            ],
+            [
+              7.01,
+              51.01
+            ],
+            [
+              7,
+              51.01
+            ],
+            [
+              7,
+              51
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "reference_date": "2024-01-01",
+      "source_zone_id": "z4",
+      "municipality_id": "00000001",
+      "land_use_code": "RES",
+      "eur_per_m2": "450",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              7.025,
+              51
+            ],
+            [
+              7.035,
+              51
+            ],
+            [
+              7.035,
+              51.01
+            ],
+            [
+              7.025,
+              51.01
+            ],
+            [
+              7.025,
+              51
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "reference_date": "2024-01-01",
+      "source_zone_id": "z3",
+      "municipality_id": "00000002",
+      "land_use_code": "RES",
+      "eur_per_m2": "500",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              7.04,
+              51
+            ],
+            [
+              7.05,
+              51
+            ],
+            [
+              7.05,
+              51.01
+            ],
+            [
+              7.04,
+              51.01
+            ],
+            [
+              7.04,
+              51
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "reference_date": "2023-01-01",
+      "source_zone_id": "z5",
+      "municipality_id": "00000001",
+      "land_use_code": "COM",
+      "eur_per_m2": "1000",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              7.1,
+              51
+            ],
+            [
+              7.11,
+              51
+            ],
+            [
+              7.11,
+              51.01
+            ],
+            [
+              7.1,
+              51.01
+            ],
+            [
+              7.1,
+              51
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "reference_date": "2024-01-01",
+      "source_zone_id": "z5",
+      "municipality_id": "00000001",
+      "land_use_code": "COM",
+      "eur_per_m2": "1100",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              7.1,
+              51
+            ],
+            [
+              7.11,
+              51
+            ],
+            [
+              7.11,
+              51.01
+            ],
+            [
+              7.1,
+              51.01
+            ],
+            [
+              7.1,
+              51
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
