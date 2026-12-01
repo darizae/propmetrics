@@ -36,6 +36,14 @@ for (const [path, title, loaded] of workspaces) {
       await expect(
         page.getByRole("button", { name: /^Inspect / }).first(),
       ).toBeVisible();
+    if (path === "/explore")
+      await expect(
+        page.getByRole("button", { name: "Apply visible map area" }),
+      ).toBeEnabled({ timeout: 30000 });
+    if (path === "/compare" || path === "/")
+      await expect(page.locator(".chart svg").first()).toBeVisible({
+        timeout: 30000,
+      });
     const violations: unknown[] = [];
     for (const [mode, accent] of [
       ["light", "reedwater"],
@@ -84,6 +92,13 @@ for (const [path, title, loaded] of workspaces) {
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
       .toBeLessThanOrEqual(360);
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    await expect
+      .poll(() => nav.evaluate((el) => el.scrollWidth <= el.clientWidth))
+      .toBe(true);
+    await expect(
+      nav.getByRole("link", { name: "Agent", exact: true }),
+    ).toBeVisible();
     expect(violations).toEqual([]);
   });
 }

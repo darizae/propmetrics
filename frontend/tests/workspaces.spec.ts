@@ -281,10 +281,12 @@ test("comparison, aligned histogram, themes, mobile and automated accessibility"
     })),
   ).toEqual([]);
   await page.setViewportSize({ width: 360, height: 800 });
+  // Recharts observes the resized container asynchronously. Require the
+  // document to converge to the same width limit before capturing it.
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(360);
   await screenshot(page, "compare-mobile");
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(360);
 });
 test("agent import and typed invalid share", async ({ page }) => {
   await page.goto("/agent");

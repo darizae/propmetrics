@@ -302,3 +302,14 @@ footer {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Keep all five workspace destinations visible at narrow widths. */
+@media (max-width: 620px) {
+  .pm-navbar nav > div {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .pm-navbar nav a {
+    padding-inline: 8px;
+  }
+}
