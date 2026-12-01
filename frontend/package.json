@@ -1,13 +1,14 @@
 {
   "name": "propmetrics-ui",
-  "version": "1.0.0",
-  "description": "",
+  "version": "2.0.0",
+  "description": "Local verified land reference value explorer",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "playwright test",
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "generate": "openapi-typescript ../docs/api/openapi-v1.json -o src/schema.ts"
+    "generate": "openapi-typescript ../docs/api/openapi-v1.json -o src/schema.ts",
+    "check": "prettier --check src/main.tsx src/api.ts src/style.css tests/workspaces.spec.ts"
   },
   "keywords": [],
   "author": "",

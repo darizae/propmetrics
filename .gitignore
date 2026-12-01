@@ -68,3 +68,6 @@ aggregate.csv
 node_modules/
 playwright-report/
 test-results/
+
+# Full local browser capture sets; reviewed gallery is tracked under docs/demo.
+artifacts/v2-browser-*/

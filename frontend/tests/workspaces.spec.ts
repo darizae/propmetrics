@@ -118,6 +118,21 @@ test("map and exact zone detail, bounds, accessible table", async ({
     page.getByText(/Geometry: (original|simplified|unavailable)/),
   ).toBeVisible();
   await screenshot(page, "explore");
+  await page.getByRole("button", { name: "Close detail" }).click();
+  await page.getByRole("button", { name: "Reopen / share" }).click();
+  await expect(
+    page.getByText("Exact analysis identity verified."),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: /^Inspect / })
+    .first()
+    .click();
+  await expect(
+    page.getByText(/Geometry: (original|simplified|unavailable)/),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/analysis\?state=/);
+  await page.goBack();
+
   await page.getByRole("button", { name: "Entire cohort table" }).click();
   await expect(
     page.getByRole("button", { name: "Use map area" }),

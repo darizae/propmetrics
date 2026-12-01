@@ -937,6 +937,57 @@ function ZoneTable({
     </Table>
   );
 }
+function ZoneDetail({
+  selected,
+  snapshot,
+  close,
+}: {
+  selected: S["ZoneRecord"];
+  snapshot: string;
+  close: () => void;
+}) {
+  const detail = Q<S["ZoneDetail"]>(
+    ["zone", snapshot, selected],
+    selected
+      ? "/api/v1/zones/" +
+          encodeURIComponent(selected.release_id) +
+          "/" +
+          selected.reference_date +
+          "/" +
+          base64url(selected.source_zone_id) +
+          "?snapshot_id=" +
+          snapshot
+      : "",
+    !!selected,
+  );
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Zone {selected.source_zone_id}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Status pending={detail.isPending} error={detail.error} />
+        {detail.data && (
+          <>
+            <p className="metric">
+              {money(detail.data.item.record.eur_per_m2)}
+            </p>
+            <p>
+              {detail.data.item.record.municipality_name} ·{" "}
+              {detail.data.item.record.land_use_label} ·{" "}
+              {detail.data.item.record.reference_date}
+            </p>
+            <p>Geometry: {detail.data.item.geometry_info.status}</p>
+            <code className="id">{detail.data.item.record.release_id}</code>
+          </>
+        )}
+        <Button variant="secondary" onClick={close}>
+          Close detail
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 function Explore({
   d,
   loc,
@@ -988,20 +1039,6 @@ function Explore({
     endpoint("zones"),
     !!c.landUse && (entire || validB),
     body,
-  );
-  const detail = Q<S["ZoneDetail"]>(
-    ["zone", d.snapshot_id, selected],
-    selected
-      ? "/api/v1/zones/" +
-          encodeURIComponent(selected.release_id) +
-          "/" +
-          selected.reference_date +
-          "/" +
-          base64url(selected.source_zone_id) +
-          "?snapshot_id=" +
-          d.snapshot_id
-      : "",
-    !!selected,
   );
   function update(changes: Record<string, string>) {
     const pp = params(c);
@@ -1125,31 +1162,11 @@ function Explore({
         </>
       )}
       {selected && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Zone {selected.source_zone_id}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Status pending={detail.isPending} error={detail.error} />
-            {detail.data && (
-              <>
-                <p className="metric">
-                  {money(detail.data.item.record.eur_per_m2)}
-                </p>
-                <p>
-                  {detail.data.item.record.municipality_name} ·{" "}
-                  {detail.data.item.record.land_use_label} ·{" "}
-                  {detail.data.item.record.reference_date}
-                </p>
-                <p>Geometry: {detail.data.item.geometry_info.status}</p>
-                <code className="id">{detail.data.item.record.release_id}</code>
-              </>
-            )}
-            <Button variant="secondary" onClick={() => setSelected(null)}>
-              Close detail
-            </Button>
-          </CardContent>
-        </Card>
+        <ZoneDetail
+          selected={selected}
+          snapshot={d.snapshot_id}
+          close={() => setSelected(null)}
+        />
       )}
       {tableOnly && <Provenance d={d} />}
     </>
@@ -1297,6 +1314,7 @@ function Agent() {
   );
 }
 function Replay() {
+  const [selected, setSelected] = useState<S["ZoneRecord"] | null>(null);
   let a: Artifact | undefined,
     err = "";
   try {
@@ -1360,7 +1378,16 @@ function Replay() {
             )}{" "}
             {q.data.operation === "distribution" && <Histogram a={q.data} />}{" "}
             {q.data.operation === "zones" && (
-              <ZoneTable r={q.data} onSelect={() => go("/explore")} />
+              <>
+                <ZoneTable r={q.data} onSelect={setSelected} />
+                {selected && (
+                  <ZoneDetail
+                    selected={selected}
+                    snapshot={a.snapshot_id}
+                    close={() => setSelected(null)}
+                  />
+                )}
+              </>
             )}
             <Coverage r={q.data} />
           </>

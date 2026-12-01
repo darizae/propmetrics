@@ -1,0 +1,24 @@
+# Local demonstration and recovery
+
+Run make install once. For the fictional fixture, make serve. For reviewed official archives, make official-prepare-v2 explicitly, then make demo-official-v2. Neither serving command performs remote acquisition. Open the loopback browser URL. Stop with Ctrl-C. Re-run the same command to restart; retained snapshots and their immutable IDs persist. The fixture target resets to the original fictional oracle. Offline official rebuild: .venv/bin/python -m scripts.prepare_official_v2 --offline. Do not delete the store to fix a readiness error; investigate manifest/hash integrity, then use operator-only Store.activate (see storage.py) for an already reviewed retained snapshot.
+
+## Rehearsal script (3–4 min; no recording or publication performed)
+
+1. Overview: distinguish land reference values from transaction prices, select Düsseldorf, exact code W, 2023-01-01. Verified median EUR 1,200/m² across 101 accepted observations.
+2. Explore: use a bounded viewport in Düsseldorf, inspect a zone using either polygon or table row, inspect date and release identity. The offline map has no third-party tile request. A geometry status is not a value status.
+3. Compare: select Düsseldorf W in 2023 versus 2024. The verified medians are 1,200 and 960 EUR/m² (101 and 102 observations). Historical comparability is unknown; no delta is displayed. Inspect exact histogram counts and export CSV + artifact.
+4. Agent: run .venv/bin/python -m scripts.agent_smoke_v2 --output /tmp/propmetrics-agent-evidence.json against the official service. This is a deterministic actual MCP SDK + CLI + HTTP check, not a model transcript. Reopen the downloaded analysis artifact in Agent; analysis identity must match. Switch themes and narrow the viewport.
+
+## Docker (local only)
+
+Build: docker build -f Dockerfile.v2 -t propmetrics-v2-local .
+
+Create a separate read-only serving copy of the validated store that is readable by UID 10001 (copy active.json, catalogs, snapshots, releases and, for official, reviews; do not copy credentials or raw archives). Do not alter source permissions. Then:
+
+    docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8000:8000 -v "$PWD/data/serving-copy:/data:ro" propmetrics-v2-local
+
+The image is non-root and serves the built UI. Readiness verifies the selected store. The executed local smoke used the fixture, checked the exact median and CSP, denied a data write, and restarted the container; see ../testing/evidence/worker4/container-smoke.json. This is not a hardened public deployment assessment.
+
+## Screenshots
+
+Gallery captures from actual official-data browser E2E: overview, explore, compare, dark Tidal Blue, narrow mobile and Agent. Screenshots are from Chromium automated workflows, not hand-designed mockups. Capture size 1440×1000 desktop, 360×800 mobile viewport (full-page images). Separate 16:9 presentation rehearsal and comprehensive manual visual/accessibility sign-off remain open. No Loom was published. Legacy screenshots in artifacts/shots are historical assets, not newly executed before-state evidence.
