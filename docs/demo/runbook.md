@@ -26,3 +26,11 @@ The smoke asserts the pinned fixture snapshot, exact aggregate, read-only root a
 ## Screenshots
 
 Gallery captures from actual official-data browser E2E: overview, explore, compare, dark Tidal Blue, narrow mobile and Agent. Screenshots are from Chromium automated workflows, not hand-designed mockups. Capture size 1440×1000 desktop, 360×800 mobile viewport (full-page images). Separate 16:9 presentation rehearsal and comprehensive manual visual/accessibility sign-off remain open. No Loom was published. Legacy screenshots in artifacts/shots are historical assets, not newly executed before-state evidence.
+
+## Local performance and abuse checks
+
+Against an already prepared official store, run:
+
+    .venv/bin/python -m scripts.benchmark_v2 --local-root data/v2-official --rounds 10 --output /tmp/propmetrics-benchmark.json
+
+This starts and stops its own ephemeral loopback Uvicorn process per analytical operation and mixed overload probe; it does not restart an existing demo or clear OS caches. It measures first analytical request after readiness, 40 warm requests per operation (four concurrently), payload sizes, typed overload and recovery. Default budgets are 1s aggregate/compare and 2s bounded zone p95. See the [executed worker 2 receipt](../testing/evidence/worker-resume2/receipt.md). The separate loopback fixture regression suite tests actual disconnect, spool closure, upload/transport deadline and backpressure; run .venv/bin/python -m pytest -q tests_v2/test_live_limits.py. A CSV transfer interrupted after headers is incomplete: discard it unless expected length and SHA-256 both verify.
