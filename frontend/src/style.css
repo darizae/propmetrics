@@ -13,6 +13,11 @@ body {
 a {
   color: var(--marisma-primary);
 }
+/* Content links must not rely on accent colour alone. */
+.workspace a {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
 button,
 a,
 input,

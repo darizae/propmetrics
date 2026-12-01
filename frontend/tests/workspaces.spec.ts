@@ -4,6 +4,18 @@ import { createHash } from "node:crypto";
 import { readFile, mkdir } from "node:fs/promises";
 const official = process.env.PM_OFFICIAL === "1";
 const evidence = process.env.PM_SCREENSHOTS;
+// The pinned official demo must reproduce the independently executed CLI/MCP receipt.
+async function officialParity() {
+  return JSON.parse(
+    await readFile(
+      new URL(
+        "../../docs/testing/evidence/worker4/official-agent-parity.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+}
 test.beforeEach(async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -53,6 +65,12 @@ test("overview, committed URL, export and exact replay", async ({ page }) => {
   const response = await loaded;
   expect(response.ok()).toBeTruthy();
   const data = await response.json();
+  if (official) {
+    const parity = await officialParity();
+    expect(data.snapshot_id).toBe(parity.snapshot_id);
+    expect(data.analysis_id).toBe(parity.results.aggregate.analysis_id);
+    expect(data.normalized_spec).toEqual(parity.results.aggregate.spec);
+  }
   expect(data.rows[0].metrics.median_eur_per_m2).toBe(
     official ? "1200.00" : "200.00",
   );
@@ -206,6 +224,13 @@ test("comparison, aligned histogram, themes, mobile and automated accessibility"
     createHash("sha256").update(csvBytes).digest("hex"),
   );
   expect(a.analysis_id).toBe(wire.headers()["x-analysis-id"]);
+  if (official) {
+    const parity = await officialParity();
+    expect(a.analysis_id).toBe(parity.results.compare.analysis_id);
+    expect(a.spec).toEqual(parity.results.compare.spec);
+    expect(a.csv_sha256).toBe(parity.results.compare_export.sha256);
+    expect(a).toEqual(parity.results.compare_export.artifact);
+  }
   await page.goto("/agent");
   await page.locator('input[type="file"]').setInputFiles({
     name: "analysis.json",
