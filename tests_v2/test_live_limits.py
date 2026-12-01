@@ -203,7 +203,8 @@ def test_disconnect_closes_csv_spool_before_releasing_admission(dataset, monkeyp
         assert len(result.content) == int(result.headers["content-length"])
 
 
-def test_slow_reader_keeps_admission_until_disconnect(dataset, monkeypatch):
+@pytest.mark.parametrize("disconnect", [True, False], ids=["disconnect", "deadline"])
+def test_slow_reader_keeps_admission_until_cleanup(dataset, monkeypatch, disconnect):
     root, spec = dataset
     original = export.rows
 
@@ -215,17 +216,25 @@ def test_slow_reader_keeps_admission_until_disconnect(dataset, monkeypatch):
             yield row
 
     monkeypatch.setattr(export, "rows", repeated)
-    with live(root, burst=1000, max_concurrent=1) as (client, port):
+    with live(
+        root, burst=1000, max_concurrent=1, export_seconds=30 if disconnect else 1.5
+    ) as (client, port):
         raw = raw_post(port, "export", export_body(spec), receive_buffer=1024)
         try:
             headers = b""
             while b"\r\n\r\n" not in headers:
-                headers += raw.recv(1024)
+                chunk = raw.recv(1024)
+                assert chunk, "connection closed before CSV headers"
+                headers += chunk
             assert b"200 OK" in headers
             # The small receive buffer and multi-MiB response force send backpressure.
             busy = client.post("/api/v1/aggregate", json=spec)
             assert busy.status_code == 429, busy.text
             assert busy.json()["error"]["code"] == "concurrency_limited"
+            if not disconnect:
+                # Do not close the reader: the server itself must release the
+                # slot at the export deadline even while the TCP peer stalls.
+                recovery(client, spec)
         finally:
             raw.close()
         recovery(client, spec)
@@ -252,6 +261,17 @@ def test_live_abuse_limits_and_recovery(dataset, monkeypatch):
         )
         assert oversized.status_code == 413
         assert oversized.json()["error"]["code"] == "limit_exceeded"
+        chunked = client.post(
+            "/api/v1/aggregate",
+            content=iter([b" " * 16384] * 5),
+            headers={"content-type": "application/json"},
+        )
+        assert chunked.status_code == 413
+        assert chunked.json()["error"]["code"] == "limit_exceeded"
+        # Disconnect partway through the upload, before parsing or worker entry.
+        raw = raw_post(port, "aggregate", b"{", length=2000)
+        raw.close()
+        recovery(client, spec)
         monkeypatch.setattr(export, "MAX_BYTES", 100)
         bad = client.post(
             "/api/v1/export",
