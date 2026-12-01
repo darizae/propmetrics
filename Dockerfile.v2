@@ -1,0 +1,20 @@
+# Local read-only release image. No model or legacy application in the runtime.
+FROM node:22-bookworm-slim AS ui
+WORKDIR /build
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/index.html frontend/tsconfig.json frontend/vite.config.ts ./
+COPY frontend/src ./src
+RUN npm run build
+
+FROM python:3.13-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PROPMETRICS_DATA_ROOT=/data
+WORKDIR /app
+COPY requirements-v2.lock ./
+RUN pip install --requirement requirements-v2.lock && pip check && groupadd -g 10001 propmetrics && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin propmetrics
+COPY propmetrics ./propmetrics
+COPY --from=ui /build/dist ./frontend/dist
+USER 10001:10001
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=12s --start-period=15s CMD ["python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=10).read()"]
+CMD ["uvicorn","propmetrics.api:app","--host","0.0.0.0","--port","8000","--no-proxy-headers"]

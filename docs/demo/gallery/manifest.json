@@ -1,0 +1,31 @@
+{
+  "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b",
+  "browser": "Chromium 159.0.8154.6",
+  "origin": "final official browser suite",
+  "files": {
+    "agent.png": {
+      "sha256": "3fb5a3949875f3bc57bf922f45f590cb673f6d3707d7e1a2b412c59b4264dcbd",
+      "bytes": 101095
+    },
+    "compare-dark-blue.png": {
+      "sha256": "3ecad826e94fd833f7b726ba3881a6cdde72a82dd22a0d291c92b2c489f83d1e",
+      "bytes": 218594
+    },
+    "compare-mobile.png": {
+      "sha256": "1e0ae6f4935698181bf9bb57ccd2012ff75b8e696dc4b3957793277d2ec68343",
+      "bytes": 224003
+    },
+    "compare.png": {
+      "sha256": "ba8364a09689ebef8b79df0e47ab45aa93a8c3cdac3dec42c541a39cc46f3e70",
+      "bytes": 237194
+    },
+    "explore.png": {
+      "sha256": "fc051a1650ccc5c55889995f89f862468d2cb909e6b942c5a33f6bd5b76e44ff",
+      "bytes": 689717
+    },
+    "overview.png": {
+      "sha256": "1c2bdfdb300ef06a397365510b6e4e3ef28a822ca8ae2c19c207d35536bc7cd2",
+      "bytes": 148034
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b",
+  "browser": "159.0.8154.6",
+  "renderer": "headless Chromium SwiftShader",
+  "total_seconds": 24.518645959,
+  "narration": "none; technical walkthrough timing only",
+  "steps": [
+    {
+      "name": "Overview: 2023 Düsseldorf W, exact median",
+      "elapsed_seconds": 3.7263149159999998
+    },
+    {
+      "name": "Explore: bounded map and keyboard zone retrieval",
+      "elapsed_seconds": 3.5589992079999995
+    },
+    {
+      "name": "Compare: reviewed cross-sections, export exact artifact",
+      "elapsed_seconds": 2.310174
+    },
+    {
+      "name": "External deterministic SDK/CLI/HTTP parity (no model)",
+      "elapsed_seconds": 11.039733125000001
+    },
+    {
+      "name": "Import: exact identity, theme and mobile",
+      "elapsed_seconds": 1.4792403330000015
+    },
+    {
+      "name": "Reset: new browser session defaults and pinned snapshot",
+      "elapsed_seconds": 2.4038461669999998
+    }
+  ],
+  "files": {
+    "01-overview.png": {
+      "sha256": "583265e511922e7c4fd0d23b667b15eb829887db50e5c586a4940fa4dc7afc4c",
+      "bytes": 145064,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "02-map.png": {
+      "sha256": "c90099700315aa3f26a88aa8b11b13878a548022fa0f6479f0412468140e1197",
+      "bytes": 165835,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "03-zone.png": {
+      "sha256": "106b66c53ec678b2a1bc357837060df32bca1caa180986acb834f9c85f5e8bce",
+      "bytes": 138259,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "04-compare.png": {
+      "sha256": "48288f2ab9579cda4196d5c59d31fd95b10d7346868b9a33f1037b99953e110d",
+      "bytes": 140502,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "05-agent.png": {
+      "sha256": "475595cd08ebf04eac10f7d9e99567154569afde427d7b581ee666b296ee7dd0",
+      "bytes": 106173,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "06-replay.png": {
+      "sha256": "2693c60614d726972d1b033671f229846c3749c60abf5575f8ec4f486f0833a9",
+      "bytes": 132885,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "07-dark-blue.png": {
+      "sha256": "515c6dff52004a1a6052052f0ae8a840888f92ea7d095ab4894cd847ff829bc4",
+      "bytes": 129920,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    "08-mobile.png": {
+      "sha256": "4a67897461349e56eeb0566cf86141cd4bfaf4fdeb1cb3f768c8220b11f30490",
+      "bytes": 55609,
+      "viewport": {
+        "width": 360,
+        "height": 800
+      }
+    }
+  },
+  "comparison_analysis_id": "a1-8ba61d7c295f1193f704945c3c27b25b6d72b2d472a71d598317b9b45e747f36",
+  "csv_sha256": "47904e51cbe608ad37e587b1a008dc3f3030a448a67b5334a6c311ccc387897c",
+  "page_errors": [],
+  "external_requests": []
+}

@@ -1,0 +1,407 @@
+{
+  "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b",
+  "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.13.13",
+  "rounds": 5,
+  "results": {
+    "aggregate": {
+      "first": {
+        "elapsed_seconds": 0.3732,
+        "status": 200,
+        "bytes": 2000,
+        "error": null
+      },
+      "concurrent_4": [
+        {
+          "elapsed_seconds": 0.4521,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4516,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4223,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4347,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4158,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4348,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.435,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4229,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.425,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4177,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4347,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4103,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4348,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4179,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4349,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4109,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4171,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4407,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.441,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.424,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        }
+      ],
+      "p50": 0.42984999999999995,
+      "p95_nearest_rank": 0.4516,
+      "all_success": true
+    },
+    "compare": {
+      "first": {
+        "elapsed_seconds": 0.3699,
+        "status": 200,
+        "bytes": 3503,
+        "error": null
+      },
+      "concurrent_4": [
+        {
+          "elapsed_seconds": 0.4386,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4325,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4052,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4379,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4448,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4444,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4384,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4164,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4376,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4376,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4314,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4038,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.443,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4527,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4039,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4526,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4213,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4439,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.444,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4441,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        }
+      ],
+      "p50": 0.43815000000000004,
+      "p95_nearest_rank": 0.4526,
+      "all_success": true
+    },
+    "zones": {
+      "first": {
+        "elapsed_seconds": 0.64,
+        "status": 200,
+        "bytes": 247472,
+        "error": null
+      },
+      "concurrent_4": [
+        {
+          "elapsed_seconds": 1.7873,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.6445,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.5374,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.7133,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.6351,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.4232,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.453,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.6067,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.4537,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.6927,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.4908,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.6678,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.6845,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.5923,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.6542,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.7806,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.7579,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.5258,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.5952,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 1.7872,
+          "status": 200,
+          "bytes": 247472,
+          "error": null
+        }
+      ],
+      "p50": 1.6398000000000001,
+      "p95_nearest_rank": 1.7872,
+      "all_success": true
+    }
+  }
+}

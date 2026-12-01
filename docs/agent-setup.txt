@@ -1,3 +1,9 @@
-Set up propmetrics from a trusted clone of https://github.com/darizae/propmetrics . Inspect the README, Makefile, dependency manifest, data-source definitions and .env.example; do not use placeholder container registry names. Use a disposable local environment, mock LLM mode and local-only bindings. Check resource and network requirements with me before downloading or normalizing public NRW BORIS data; keep existing data and credentials untouched. Run applicable local tests and, if approved data is available, verify health and a documented aggregate request. Do not expose services publicly, use paid models or modify external infrastructure. Report data provenance, exact versions and any missing source or artifact.
+PropMetrics 2.0 — local MCP / shell setup
 
-Before changing anything, inspect the working tree and existing documentation. Keep changes scoped and reversible; do not overwrite user work, expose secrets, or change global settings without approval. Report changes, commands and actual verification results, including checks not run.
+1. In the project root run make install, then make serve (fictional synthetic) or make demo-official-v2 (already prepared reviewed official releases).
+2. Configure a stdio-capable client with an absolute project path (replace /absolute/path/propmetrics):
+
+{"mcpServers":{"propmetrics":{"command":"/absolute/path/propmetrics/.venv/bin/python","args":["-m","propmetrics.mcp_server"],"env":{"PYTHONPATH":"/absolute/path/propmetrics","PROPMETRICS_API_URL":"http://127.0.0.1:8000"}}}}
+
+3. Use tools/list then list_datasets and the dictionaries before querying. No API key, paid model, public tunnel or remote MCP endpoint is required. The deterministic SDK smoke client was tested; no claim that a commercial external client was configured or used.
+4. For shell clients, run bin/propmetrics datasets list --json, then use the exact discovered IDs in a JSON spec. See skills/propmetrics/SKILL.md and docs/planning/api-contract.md. If the MCP CSV limit is reached, export to a caller-chosen local file using the CLI; never ask MCP to write a file.
