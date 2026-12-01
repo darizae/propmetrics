@@ -17,7 +17,11 @@ Create a separate read-only serving copy of the validated store that is readable
 
     docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8000:8000 -v "$PWD/data/serving-copy:/data:ro" propmetrics-v2-local
 
-The image is non-root and serves the built UI. Readiness verifies the selected store. The executed local smoke used the fixture, checked the exact median and CSP, denied a data write, and restarted the container; see ../testing/evidence/worker4/container-smoke.json. This is not a hardened public deployment assessment.
+The image is non-root and serves the built UI. Readiness verifies the selected store. To repeat the automated fixture container smoke (use a separately prepared fixture serving copy, not the official store):
+
+    .venv/bin/python -m scripts.container_smoke_v2 --image propmetrics-v2-local --store data/serving-copy --output /tmp/propmetrics-container-smoke.json
+
+The smoke asserts the pinned fixture snapshot, exact aggregate, read-only root and data mount, non-root UID, dropped capabilities, no-new-privileges, loopback-only publication, CSP, retired-route denial and exact result after restart; it removes its own container. Docker can reassign an ephemeral host port on restart, so both bindings are checked. The latest executed receipt is [container-smoke.json](../testing/evidence/worker-resume1/container-smoke.json). This is not a hardened public deployment assessment.
 
 ## Screenshots
 
