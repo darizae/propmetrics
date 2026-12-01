@@ -169,6 +169,54 @@ test("comparison, aligned histogram, themes, mobile and automated accessibility"
     });
     await expect(page.getByText(/Median difference: 50%/)).toBeVisible();
   }
+  if (official) {
+    await select(page, "Cohort A municipality", /Düsseldorf/);
+    await page.getByRole("button", { name: "Apply cohort a" }).click();
+    await select(page, "Cohort B municipality", /Düsseldorf/);
+    await page.getByRole("button", { name: "Apply cohort b" }).click();
+    await expect(page.getByText("Comparability: unknown")).toBeVisible();
+    await expect(
+      page.getByText("No percentage change is asserted."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "1,200 €/m²", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "960 €/m²", exact: true }),
+    ).toBeVisible();
+  }
+  const exportResponse = page.waitForResponse((r) =>
+    r.url().endsWith("/export"),
+  );
+  const downloads: any[] = [];
+  page.on("download", (d) => downloads.push(d));
+  await page.getByRole("button", { name: "Export CSV + artifact" }).click();
+  const wire = await exportResponse;
+  expect(wire.ok()).toBeTruthy();
+  await expect.poll(() => downloads.length).toBe(2);
+  const csv = downloads.find((d) => d.suggestedFilename().endsWith(".csv"));
+  const sidecar = downloads.find((d) =>
+    d.suggestedFilename().endsWith(".json"),
+  );
+  const csvBytes = await readFile((await csv.path())!);
+  const artifactBytes = await readFile((await sidecar.path())!);
+  const a = JSON.parse(artifactBytes.toString());
+  expect(a.operation).toBe("compare");
+  expect(a.csv_sha256).toBe(
+    createHash("sha256").update(csvBytes).digest("hex"),
+  );
+  expect(a.analysis_id).toBe(wire.headers()["x-analysis-id"]);
+  await page.goto("/agent");
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "analysis.json",
+    mimeType: "application/json",
+    buffer: artifactBytes,
+  });
+  await expect(
+    page.getByText("Exact analysis identity verified."),
+  ).toBeVisible();
+  await page.goBack();
+  await page.goBack();
   await expect(page.getByText("Distribution · EUR/m²")).toBeVisible({
     timeout: 20000,
   });
@@ -185,6 +233,18 @@ test("comparison, aligned histogram, themes, mobile and automated accessibility"
     "tidal-blue",
   );
   await screenshot(page, "compare-dark-blue");
+  // Audit the settled theme rather than an intermediate CSS color transition.
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+        .map((a) => a.finished),
+    );
+  });
   const audit = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

@@ -1,6 +1,6 @@
 # Local demonstration and recovery
 
-Run make install once. For the fictional fixture, make serve. For reviewed official archives, make official-prepare-v2 explicitly, then make demo-official-v2. Neither serving command performs remote acquisition. Open the loopback browser URL. Stop with Ctrl-C. Re-run the same command to restart; retained snapshots and their immutable IDs persist. The fixture target resets to the original fictional oracle. Offline official rebuild: .venv/bin/python -m scripts.prepare_official_v2 --offline. Do not delete the store to fix a readiness error; investigate manifest/hash integrity, then use operator-only Store.activate (see storage.py) for an already reviewed retained snapshot.
+Run make install once. For the fictional fixture, make serve. For reviewed official archives, make official-prepare-v2 explicitly, then make demo-official-v2. Neither serving command performs remote acquisition. Open the loopback browser URL. Stop with Ctrl-C. Re-run the same command to restart; retained snapshots and their immutable IDs persist. The fixture target resets to the original fictional oracle. Offline official rebuild: .venv/bin/python -m scripts.prepare_official_v2 --offline. Do not delete the store to fix a readiness error; investigate manifest/hash integrity, then use operator-only Store.rollback (see storage.py) for an already reviewed retained snapshot.
 
 ## Rehearsal script (3–4 min; no recording or publication performed)
 
