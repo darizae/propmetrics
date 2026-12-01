@@ -86,6 +86,40 @@ def main():
                         ]
                         == "200.00"
                     )
+                    zone_spec = {k: v for k, v in spec.items() if k != "group_by"}
+                    zone_spec["bbox"] = [7.0, 51.0, 7.04, 51.02]
+                    zone_page = client.post(
+                        "/api/v1/zones/query",
+                        json=zone_spec | {"include_geometry": True},
+                    )
+                    zone_page.raise_for_status()
+                    spatial = zone_page.json()
+                    assert spatial["observation_count"] == 2
+                    assert [
+                        i["record"]["source_zone_id"] for i in spatial["items"]
+                    ] == ["z1", "z2"]
+                    assert all(
+                        i["geometry"]["type"] == "Polygon" for i in spatial["items"]
+                    )
+                    record = spatial["items"][0]["record"]
+                    detail = client.get(
+                        f"/api/v1/zones/{record['release_id']}/2023-01-01/ejE",
+                        params={"snapshot_id": sid},
+                    )
+                    detail.raise_for_status()
+                    assert detail.json()["item"] == spatial["items"][0]
+                    zone_csv = client.post(
+                        "/api/v1/export",
+                        json=dict(operation="zones", spec=zone_spec, format="csv"),
+                    )
+                    zone_csv.raise_for_status()
+                    zone_sha = hashlib.sha256(zone_csv.content).hexdigest()
+                    assert zone_sha == zone_csv.headers["x-csv-sha256"]
+                    assert zone_csv.headers["x-analysis-id"] == spatial["analysis_id"]
+                    assert [
+                        r["source_zone_id"]
+                        for r in csv.DictReader(io.StringIO(zone_csv.text))
+                    ] == ["z1", "z2"]
                     schema = client.get("/openapi.json")
                     schema.raise_for_status()
                     assert schema.json()["info"]["version"] == "2.0.0"
@@ -101,6 +135,12 @@ def main():
                                 ready_status=ready.status_code,
                                 aggregate_status=response.status_code,
                                 export_status=exported.status_code,
+                                zones_status=zone_page.status_code,
+                                zone_detail_status=detail.status_code,
+                                zone_export_status=zone_csv.status_code,
+                                zone_count=spatial["observation_count"],
+                                zone_analysis_id=spatial["analysis_id"],
+                                zone_csv_sha256=zone_sha,
                             ),
                             sort_keys=True,
                         )

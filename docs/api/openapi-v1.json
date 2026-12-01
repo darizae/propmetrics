@@ -1285,6 +1285,50 @@
         "title": "Evidence",
         "type": "object"
       },
+      "GeometryInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "not_requested",
+              "original",
+              "simplified",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tolerance_m": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance M"
+          }
+        },
+        "required": [
+          "status",
+          "tolerance_m",
+          "reason"
+        ],
+        "title": "GeometryInfo",
+        "type": "object"
+      },
       "HistogramSpec": {
         "additionalProperties": false,
         "allOf": [
@@ -1669,6 +1713,43 @@
         "title": "Metrics",
         "type": "object"
       },
+      "MultiPolygon": {
+        "additionalProperties": false,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 4,
+                "type": "array"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "minItems": 1,
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "MultiPolygon",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "MultiPolygon",
+        "type": "object"
+      },
       "Municipalities": {
         "additionalProperties": false,
         "properties": {
@@ -1759,6 +1840,39 @@
           "region"
         ],
         "title": "Municipality",
+        "type": "object"
+      },
+      "Polygon": {
+        "additionalProperties": false,
+        "properties": {
+          "coordinates": {
+            "items": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "minItems": 4,
+              "type": "array"
+            },
+            "minItems": 1,
+            "title": "Coordinates",
+            "type": "array"
+          },
+          "type": {
+            "const": "Polygon",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "coordinates"
+        ],
+        "title": "Polygon",
         "type": "object"
       },
       "Ready": {
@@ -2084,6 +2198,611 @@
           "metadata_urls"
         ],
         "title": "Source",
+        "type": "object"
+      },
+      "ZoneDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_version": {
+            "const": "v1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/Coverage"
+            },
+            "title": "Coverage",
+            "type": "array"
+          },
+          "data_kind": {
+            "enum": [
+              "synthetic",
+              "official"
+            ],
+            "title": "Data Kind",
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/ZoneItem"
+          },
+          "limitations": {
+            "items": {
+              "$ref": "#/components/schemas/Limitation"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "methodology_path": {
+            "const": "/api/v1/methodology",
+            "title": "Methodology Path",
+            "type": "string"
+          },
+          "metric_version": {
+            "const": "brw-unweighted-v1",
+            "title": "Metric Version",
+            "type": "string"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "units": {
+            "const": "EUR/m2",
+            "title": "Units",
+            "type": "string"
+          }
+        },
+        "required": [
+          "snapshot_id",
+          "data_kind",
+          "contract_version",
+          "metric_version",
+          "units",
+          "item",
+          "coverage",
+          "limitations",
+          "methodology_path"
+        ],
+        "title": "ZoneDetail",
+        "type": "object"
+      },
+      "ZoneExport": {
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "const": "csv",
+            "title": "Format",
+            "type": "string"
+          },
+          "operation": {
+            "const": "zones",
+            "title": "Operation",
+            "type": "string"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/ZoneSpec"
+          }
+        },
+        "required": [
+          "operation",
+          "spec",
+          "format"
+        ],
+        "title": "ZoneExport",
+        "type": "object"
+      },
+      "ZoneItem": {
+        "additionalProperties": false,
+        "properties": {
+          "geometry": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "MultiPolygon": "#/components/schemas/MultiPolygon",
+                    "Polygon": "#/components/schemas/Polygon"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Polygon"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MultiPolygon"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geometry"
+          },
+          "geometry_info": {
+            "$ref": "#/components/schemas/GeometryInfo"
+          },
+          "record": {
+            "$ref": "#/components/schemas/ZoneRecord"
+          }
+        },
+        "required": [
+          "record",
+          "geometry",
+          "geometry_info"
+        ],
+        "title": "ZoneItem",
+        "type": "object"
+      },
+      "ZoneQuery": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "not": {
+                  "required": [
+                    "all_municipalities"
+                  ]
+                },
+                "required": [
+                  "municipality_ids"
+                ]
+              },
+              {
+                "not": {
+                  "required": [
+                    "municipality_ids"
+                  ]
+                },
+                "required": [
+                  "all_municipalities"
+                ]
+              }
+            ]
+          },
+          {
+            "oneOf": [
+              {
+                "not": {
+                  "required": [
+                    "canonical_cohort_id"
+                  ]
+                },
+                "required": [
+                  "land_use_codes"
+                ]
+              },
+              {
+                "not": {
+                  "required": [
+                    "land_use_codes"
+                  ]
+                },
+                "required": [
+                  "canonical_cohort_id"
+                ]
+              }
+            ]
+          }
+        ],
+        "properties": {
+          "all_municipalities": {
+            "const": true,
+            "title": "All Municipalities",
+            "type": "boolean"
+          },
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox",
+            "type": "array"
+          },
+          "canonical_cohort_id": {
+            "title": "Canonical Cohort Id",
+            "type": "string"
+          },
+          "cursor": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Cursor",
+            "type": "string"
+          },
+          "include_geometry": {
+            "default": false,
+            "title": "Include Geometry",
+            "type": "boolean"
+          },
+          "land_use_codes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "title": "Land Use Codes",
+            "type": "array"
+          },
+          "municipality_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Municipality Ids",
+            "type": "array"
+          },
+          "page_size": {
+            "default": 100,
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "reference_dates": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "title": "Reference Dates",
+            "type": "array"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "sort": {
+            "default": "zone_key",
+            "enum": [
+              "zone_key",
+              "value_asc",
+              "value_desc"
+            ],
+            "title": "Sort",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference_dates",
+          "snapshot_id"
+        ],
+        "title": "ZoneQuery",
+        "type": "object"
+      },
+      "ZoneRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "eur_per_m2": {
+            "title": "Eur Per M2",
+            "type": "string"
+          },
+          "land_use_code": {
+            "title": "Land Use Code",
+            "type": "string"
+          },
+          "land_use_label": {
+            "title": "Land Use Label",
+            "type": "string"
+          },
+          "municipality_id": {
+            "title": "Municipality Id",
+            "type": "string"
+          },
+          "municipality_name": {
+            "title": "Municipality Name",
+            "type": "string"
+          },
+          "plz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plz"
+          },
+          "reference_date": {
+            "title": "Reference Date",
+            "type": "string"
+          },
+          "release_id": {
+            "title": "Release Id",
+            "type": "string"
+          },
+          "source_zone_id": {
+            "title": "Source Zone Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference_date",
+          "release_id",
+          "source_zone_id",
+          "municipality_id",
+          "municipality_name",
+          "land_use_code",
+          "land_use_label",
+          "eur_per_m2",
+          "district",
+          "plz"
+        ],
+        "title": "ZoneRecord",
+        "type": "object"
+      },
+      "ZoneSpec": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "oneOf": [
+              {
+                "not": {
+                  "required": [
+                    "all_municipalities"
+                  ]
+                },
+                "required": [
+                  "municipality_ids"
+                ]
+              },
+              {
+                "not": {
+                  "required": [
+                    "municipality_ids"
+                  ]
+                },
+                "required": [
+                  "all_municipalities"
+                ]
+              }
+            ]
+          },
+          {
+            "oneOf": [
+              {
+                "not": {
+                  "required": [
+                    "canonical_cohort_id"
+                  ]
+                },
+                "required": [
+                  "land_use_codes"
+                ]
+              },
+              {
+                "not": {
+                  "required": [
+                    "land_use_codes"
+                  ]
+                },
+                "required": [
+                  "canonical_cohort_id"
+                ]
+              }
+            ]
+          }
+        ],
+        "properties": {
+          "all_municipalities": {
+            "const": true,
+            "title": "All Municipalities",
+            "type": "boolean"
+          },
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "title": "Bbox",
+            "type": "array"
+          },
+          "canonical_cohort_id": {
+            "title": "Canonical Cohort Id",
+            "type": "string"
+          },
+          "land_use_codes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "title": "Land Use Codes",
+            "type": "array"
+          },
+          "municipality_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Municipality Ids",
+            "type": "array"
+          },
+          "reference_dates": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "title": "Reference Dates",
+            "type": "array"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "sort": {
+            "default": "zone_key",
+            "enum": [
+              "zone_key",
+              "value_asc",
+              "value_desc"
+            ],
+            "title": "Sort",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference_dates",
+          "snapshot_id"
+        ],
+        "title": "ZoneSpec",
+        "type": "object"
+      },
+      "ZonesResult": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis_id": {
+            "title": "Analysis Id",
+            "type": "string"
+          },
+          "contract_version": {
+            "const": "v1",
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "coverage": {
+            "items": {
+              "$ref": "#/components/schemas/Coverage"
+            },
+            "title": "Coverage",
+            "type": "array"
+          },
+          "data_kind": {
+            "enum": [
+              "synthetic",
+              "official"
+            ],
+            "title": "Data Kind",
+            "type": "string"
+          },
+          "empty": {
+            "title": "Empty",
+            "type": "boolean"
+          },
+          "geometry_incomplete": {
+            "title": "Geometry Incomplete",
+            "type": "boolean"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ZoneItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "$ref": "#/components/schemas/Limitation"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "methodology_path": {
+            "const": "/api/v1/methodology",
+            "title": "Methodology Path",
+            "type": "string"
+          },
+          "metric_version": {
+            "const": "brw-unweighted-v1",
+            "title": "Metric Version",
+            "type": "string"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "normalized_spec": {
+            "$ref": "#/components/schemas/ZoneSpec"
+          },
+          "observation_count": {
+            "title": "Observation Count",
+            "type": "integer"
+          },
+          "operation": {
+            "const": "zones",
+            "title": "Operation",
+            "type": "string"
+          },
+          "releases": {
+            "items": {
+              "$ref": "#/components/schemas/DateRelease"
+            },
+            "title": "Releases",
+            "type": "array"
+          },
+          "resolved_cohorts": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedCohort"
+            },
+            "title": "Resolved Cohorts",
+            "type": "array"
+          },
+          "returned_count": {
+            "title": "Returned Count",
+            "type": "integer"
+          },
+          "snapshot_id": {
+            "title": "Snapshot Id",
+            "type": "string"
+          },
+          "units": {
+            "const": "EUR/m2",
+            "title": "Units",
+            "type": "string"
+          }
+        },
+        "required": [
+          "next_cursor",
+          "has_more",
+          "contract_version",
+          "metric_version",
+          "snapshot_id",
+          "data_kind",
+          "analysis_id",
+          "releases",
+          "resolved_cohorts",
+          "units",
+          "methodology_path",
+          "coverage",
+          "limitations",
+          "observation_count",
+          "empty",
+          "operation",
+          "normalized_spec",
+          "items",
+          "returned_count",
+          "geometry_incomplete"
+        ],
+        "title": "ZonesResult",
         "type": "object"
       }
     }
@@ -2767,7 +3486,8 @@
                   "mapping": {
                     "aggregate": "#/components/schemas/AggregateExport",
                     "compare": "#/components/schemas/CompareExport",
-                    "distribution": "#/components/schemas/DistributionExport"
+                    "distribution": "#/components/schemas/DistributionExport",
+                    "zones": "#/components/schemas/ZoneExport"
                   },
                   "propertyName": "operation"
                 },
@@ -2780,6 +3500,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/CompareExport"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ZoneExport"
                   }
                 ],
                 "title": "Spec"
@@ -3406,6 +4129,290 @@
           }
         },
         "summary": "Municipalities"
+      }
+    },
+    "/api/v1/zones/query": {
+      "post": {
+        "operationId": "zones_api_v1_zones_query_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZoneQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZonesResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method Not Allowed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "summary": "Zones"
+      }
+    },
+    "/api/v1/zones/{release_id}/{reference_date}/{encoded_source_zone_id}": {
+      "get": {
+        "operationId": "get_zone_api_v1_zones__release_id___reference_date___encoded_source_zone_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "release_id",
+            "required": true,
+            "schema": {
+              "title": "Release Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reference_date",
+            "required": true,
+            "schema": {
+              "title": "Reference Date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "encoded_source_zone_id",
+            "required": true,
+            "schema": {
+              "title": "Encoded Source Zone Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "snapshot_id",
+            "required": true,
+            "schema": {
+              "title": "Snapshot Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZoneDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Method Not Allowed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "summary": "Get Zone"
       }
     },
     "/health/live": {

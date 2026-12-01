@@ -1,8 +1,8 @@
 """Public v1 response DTOs, shared by discovery and analysis."""
 
-from typing import Literal
-from pydantic import BaseModel, ConfigDict
-from .contracts import AggregateSpec, HistogramSpec, CompareSpec
+from typing import Literal, Annotated
+from pydantic import BaseModel, ConfigDict, Field
+from .contracts import AggregateSpec, HistogramSpec, CompareSpec, ZoneSpec
 
 
 class Wire(BaseModel):
@@ -277,3 +277,61 @@ class Methodology(Wire):
     cohort_policy: str
     rounding_policy: str
     limitations: list[Limitation]
+
+
+class ZoneRecord(DateRelease):
+    source_zone_id: str
+    municipality_id: str
+    municipality_name: str
+    land_use_code: str
+    land_use_label: str
+    eur_per_m2: str
+    district: str | None
+    plz: str | None
+
+
+Position = Annotated[list[float], Field(min_length=2, max_length=2)]
+Ring = Annotated[list[Position], Field(min_length=4)]
+PolygonCoordinates = Annotated[list[Ring], Field(min_length=1)]
+
+
+class Polygon(Wire):
+    type: Literal["Polygon"]
+    coordinates: PolygonCoordinates
+
+
+class MultiPolygon(Wire):
+    type: Literal["MultiPolygon"]
+    coordinates: Annotated[list[PolygonCoordinates], Field(min_length=1)]
+
+
+class GeometryInfo(Wire):
+    status: Literal["not_requested", "original", "simplified", "unavailable"]
+    tolerance_m: str | None
+    reason: str | None
+
+
+class ZoneItem(Wire):
+    record: ZoneRecord
+    geometry: Annotated[Polygon | MultiPolygon, Field(discriminator="type")] | None
+    geometry_info: GeometryInfo
+
+
+class ZonesResult(Envelope, Page):
+    operation: Literal["zones"]
+    normalized_spec: ZoneSpec
+    items: list[ZoneItem]
+    returned_count: int
+    geometry_incomplete: bool
+
+
+class ZoneDetail(Wire):
+    snapshot_id: str
+    data_kind: Literal["synthetic", "official"]
+    contract_version: Literal["v1"]
+    metric_version: Literal["brw-unweighted-v1"]
+    units: Literal["EUR/m2"]
+    item: ZoneItem
+    coverage: list[Coverage]
+    limitations: list[Limitation]
+    methodology_path: Literal["/api/v1/methodology"]

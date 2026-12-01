@@ -381,5 +381,274 @@
       "underflow_count": 0,
       "units": "EUR/m2"
     }
+  },
+  "zone_detail": {
+    "path": "/api/v1/zones/r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760/2023-01-01/ejE",
+    "query": {
+      "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55"
+    },
+    "response": {
+      "contract_version": "v1",
+      "coverage": [
+        {
+          "accepted_count": 4,
+          "reference_dates": [
+            "2023-01-01"
+          ],
+          "rejected_by_reason": [],
+          "rejected_count": 0,
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+          "scope": "release",
+          "source_count": 4
+        }
+      ],
+      "data_kind": "synthetic",
+      "item": {
+        "geometry": {
+          "coordinates": [
+            [
+              [
+                7.0,
+                51.0
+              ],
+              [
+                7.01,
+                51.0
+              ],
+              [
+                7.01,
+                51.01
+              ],
+              [
+                7.0,
+                51.01
+              ],
+              [
+                7.0,
+                51.0
+              ]
+            ]
+          ],
+          "type": "Polygon"
+        },
+        "geometry_info": {
+          "reason": null,
+          "status": "original",
+          "tolerance_m": null
+        },
+        "record": {
+          "district": null,
+          "eur_per_m2": "100",
+          "land_use_code": "RES",
+          "land_use_label": "Residential (fictional)",
+          "municipality_id": "00000001",
+          "municipality_name": "Fictional municipality A",
+          "plz": null,
+          "reference_date": "2023-01-01",
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+          "source_zone_id": "z1"
+        }
+      },
+      "limitations": [
+        {
+          "code": "coverage_release_wide",
+          "evidence_ref": null,
+          "message": "Accepted and rejected totals refer to the entire release, not the selected cohort."
+        }
+      ],
+      "methodology_path": "/api/v1/methodology",
+      "metric_version": "brw-unweighted-v1",
+      "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55",
+      "units": "EUR/m2"
+    }
+  },
+  "zones": {
+    "csv": "snapshot_id,analysis_id,contract_version,metric_version,data_kind,release_id,reference_date,source_zone_id,municipality_id,municipality_name,land_use_code,land_use_label,eur_per_m2,district,plz,limitation_codes\ns1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55,a1-5c755a29a63479c55117da4e07fa1c7e3cc4498a1e084cc063a9d939b855df41,v1,brw-unweighted-v1,synthetic,r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760,2023-01-01,z1,00000001,Fictional municipality A,RES,Residential (fictional),100,,,coverage_release_wide\ns1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55,a1-5c755a29a63479c55117da4e07fa1c7e3cc4498a1e084cc063a9d939b855df41,v1,brw-unweighted-v1,synthetic,r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760,2023-01-01,z2,00000001,Fictional municipality A,RES,Residential (fictional),300,,,coverage_release_wide\n",
+    "csv_sha256": "7061ebfeb87009b897275af686729b173d649baf5d8b00d50e26f327f0779fe8",
+    "request": {
+      "bbox": [
+        7,
+        51,
+        7.04,
+        51.02
+      ],
+      "include_geometry": true,
+      "land_use_codes": [
+        "RES"
+      ],
+      "municipality_ids": [
+        "00000001"
+      ],
+      "reference_dates": [
+        "2023-01-01"
+      ],
+      "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55"
+    },
+    "response": {
+      "analysis_id": "a1-5c755a29a63479c55117da4e07fa1c7e3cc4498a1e084cc063a9d939b855df41",
+      "contract_version": "v1",
+      "coverage": [
+        {
+          "accepted_count": 4,
+          "reference_dates": [
+            "2023-01-01"
+          ],
+          "rejected_by_reason": [],
+          "rejected_count": 0,
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+          "scope": "release",
+          "source_count": 4
+        }
+      ],
+      "data_kind": "synthetic",
+      "empty": false,
+      "geometry_incomplete": false,
+      "has_more": false,
+      "items": [
+        {
+          "geometry": {
+            "coordinates": [
+              [
+                [
+                  7.0,
+                  51.0
+                ],
+                [
+                  7.01,
+                  51.0
+                ],
+                [
+                  7.01,
+                  51.01
+                ],
+                [
+                  7.0,
+                  51.01
+                ],
+                [
+                  7.0,
+                  51.0
+                ]
+              ]
+            ],
+            "type": "Polygon"
+          },
+          "geometry_info": {
+            "reason": null,
+            "status": "original",
+            "tolerance_m": null
+          },
+          "record": {
+            "district": null,
+            "eur_per_m2": "100",
+            "land_use_code": "RES",
+            "land_use_label": "Residential (fictional)",
+            "municipality_id": "00000001",
+            "municipality_name": "Fictional municipality A",
+            "plz": null,
+            "reference_date": "2023-01-01",
+            "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+            "source_zone_id": "z1"
+          }
+        },
+        {
+          "geometry": {
+            "coordinates": [
+              [
+                [
+                  7.02,
+                  51.0
+                ],
+                [
+                  7.03,
+                  51.0
+                ],
+                [
+                  7.03,
+                  51.01
+                ],
+                [
+                  7.02,
+                  51.01
+                ],
+                [
+                  7.02,
+                  51.0
+                ]
+              ]
+            ],
+            "type": "Polygon"
+          },
+          "geometry_info": {
+            "reason": null,
+            "status": "original",
+            "tolerance_m": null
+          },
+          "record": {
+            "district": null,
+            "eur_per_m2": "300",
+            "land_use_code": "RES",
+            "land_use_label": "Residential (fictional)",
+            "municipality_id": "00000001",
+            "municipality_name": "Fictional municipality A",
+            "plz": null,
+            "reference_date": "2023-01-01",
+            "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+            "source_zone_id": "z2"
+          }
+        }
+      ],
+      "limitations": [
+        {
+          "code": "coverage_release_wide",
+          "evidence_ref": null,
+          "message": "Accepted and rejected totals refer to the entire release, not the selected cohort."
+        }
+      ],
+      "methodology_path": "/api/v1/methodology",
+      "metric_version": "brw-unweighted-v1",
+      "next_cursor": null,
+      "normalized_spec": {
+        "bbox": [
+          7.0,
+          51.0,
+          7.04,
+          51.02
+        ],
+        "land_use_codes": [
+          "RES"
+        ],
+        "municipality_ids": [
+          "00000001"
+        ],
+        "reference_dates": [
+          "2023-01-01"
+        ],
+        "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55",
+        "sort": "zone_key"
+      },
+      "observation_count": 2,
+      "operation": "zones",
+      "releases": [
+        {
+          "reference_date": "2023-01-01",
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760"
+        }
+      ],
+      "resolved_cohorts": [
+        {
+          "land_use_codes": [
+            "RES"
+          ],
+          "mapping_version": null,
+          "reference_date": "2023-01-01",
+          "release_id": "r1-c08dc25c9f83d6223e89e750b405f252e8b4eee36524e9f406a2bf07769f9760",
+          "side": "selection"
+        }
+      ],
+      "returned_count": 2,
+      "snapshot_id": "s1-f17c91e162f059485cba284c554012fd26e3aacc611f73051d521fb6e0d58b55",
+      "units": "EUR/m2"
+    }
   }
 }

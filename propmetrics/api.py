@@ -2,6 +2,7 @@
 
 import os
 import json
+from decimal import Decimal, DecimalException
 import anyio
 import secrets
 import time
@@ -18,7 +19,15 @@ from starlette.requests import ClientDisconnect
 
 from .deadline import deadline, check_deadline
 from .analytics import Analysis, analyze, COVERAGE_LIMIT
-from .contracts import AggregateSpec, HistogramSpec, CompareSpec, ContractError
+from .contracts import (
+    AggregateSpec,
+    HistogramSpec,
+    CompareSpec,
+    ContractError,
+    ZoneQuery,
+    validate_bbox,
+)
+from .zones import Zones, zone_detail
 from .cursors import Cursors
 from .export import ExportRequest, export_analysis
 from .identity import canonical, parse_date
@@ -173,7 +182,14 @@ def create_app(
                     "page_size",
                     "cursor",
                 },
-            }.get(request.url.path, set())
+            }.get(
+                request.url.path,
+                {"snapshot_id"}
+                if request.url.path.startswith("/api/v1/zones/")
+                and request.method == "GET"
+                and len(request.url.path.split("/")) == 7
+                else set(),
+            )
             query = request.query_params.multi_items()
             if len(query) != len({k for k, _ in query}) or any(
                 k not in query_fields for k, _ in query
@@ -218,13 +234,47 @@ def create_app(
                     def nonfinite(_):
                         raise ValueError("nonfinite")
 
-                    json.loads(
+                    parsed = json.loads(
                         request._body,
                         object_pairs_hook=unique,
                         parse_constant=nonfinite,
+                        parse_float=Decimal,
                     )
-                except (ValueError, RecursionError):
+                except (ValueError, RecursionError, DecimalException):
                     return error(request, "malformed_json")
+                if isinstance(parsed, dict):
+                    spatial = (
+                        parsed
+                        if request.url.path == "/api/v1/zones/query"
+                        else (
+                            parsed.get("spec")
+                            if request.url.path == "/api/v1/export"
+                            and parsed.get("operation") == "zones"
+                            else None
+                        )
+                    )
+                    if request.url.path == "/api/v1/zones/query":
+                        cursor_value = parsed.get("cursor")
+                        if (
+                            isinstance(cursor_value, str)
+                            and not 1 <= len(cursor_value) <= 2048
+                        ):
+                            return error(request, "invalid_cursor")
+                    if isinstance(spatial, dict) and "bbox" in spatial:
+                        try:
+                            validate_bbox(spatial["bbox"])
+                        except ValueError:
+                            return error(
+                                request,
+                                "invalid_request",
+                                [
+                                    {
+                                        "field": "bbox",
+                                        "reason": "invalid_extent_or_precision",
+                                    }
+                                ],
+                            )
+
             try:
                 check_deadline()
                 response = await call_next(request)
@@ -483,6 +533,30 @@ def create_app(
         return bounded(
             dto.CompareResult,
             analyze(store, "compare", spec.model_dump(exclude_none=True)),
+        )
+
+    @app.post("/api/v1/zones/query", response_model=dto.ZonesResult)
+    def zones(query: ZoneQuery):
+        return bounded(
+            dto.ZonesResult,
+            Zones(store, query.semantic()).page(query, cursors, MAX_JSON),
+        )
+
+    @app.get(
+        "/api/v1/zones/{release_id}/{reference_date}/{encoded_source_zone_id}",
+        response_model=dto.ZoneDetail,
+    )
+    def get_zone(
+        release_id: str,
+        reference_date: str,
+        encoded_source_zone_id: str,
+        snapshot_id: str,
+    ):
+        return bounded(
+            dto.ZoneDetail,
+            zone_detail(
+                store, snapshot_id, release_id, reference_date, encoded_source_zone_id
+            ),
         )
 
     @app.post(

@@ -1,8 +1,9 @@
 """Strict, shared v1 analytical input models and reproducibility identity."""
 
 from typing import Annotated, Literal
+from decimal import Decimal, InvalidOperation
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator, field_validator
 
 from .identity import check_id, decimal_string, digest, parse_date, parse_decimal
 from .storage import hash_id
@@ -166,7 +167,68 @@ class CompareSpec(StrictModel):
         return self
 
 
+def validate_bbox(value):
+    if not isinstance(value, list) or len(value) != 4:
+        raise ValueError("invalid_bbox")
+    if any(type(x) not in (int, float, Decimal) for x in value):
+        raise ValueError("invalid_bbox_number")
+    try:
+        coords = [Decimal(str(x)) for x in value]
+        if any(not x.is_finite() for x in coords):
+            raise ValueError("nonfinite_bbox")
+        w, s, e, n = coords
+        if not (-180 <= w < e <= 180 and -90 <= s < n <= 90):
+            raise ValueError("invalid_bbox_extent")
+        if any(x != x.quantize(Decimal("0.00000001")) for x in coords):
+            raise ValueError("bbox_precision")
+        if (e - w) * (n - s) > 1:
+            raise ValueError("bbox_area")
+    except InvalidOperation:
+        raise ValueError("invalid_bbox") from None
+    return [float(x) if x else 0.0 for x in coords]
+
+
+class ZoneSpec(Selection):
+    reference_dates: Annotated[list[str], Field(min_length=1, max_length=1)]
+    land_use_codes: Annotated[list[str], Field(min_length=1, max_length=1)] | None = (
+        None
+    )
+    bbox: Annotated[list[float], Field(min_length=4, max_length=4)] | None = None
+    sort: Literal["zone_key", "value_asc", "value_desc"] = "zone_key"
+
+    @field_validator("bbox", mode="before")
+    @classmethod
+    def validate_viewport(cls, value):
+        return validate_bbox(value)
+
+    @model_validator(mode="after")
+    def validate_zone_selection(self):
+        return self.single()
+
+
+class ZoneQuery(ZoneSpec):
+    page_size: Annotated[int, Field(ge=1, le=500)] = 100
+    cursor: Annotated[str, Field(min_length=1, max_length=2048)] | None = None
+    include_geometry: bool = False
+
+    @model_validator(mode="after")
+    def validate_geometry_request(self):
+        if self.include_geometry and self.bbox is None:
+            raise ValueError("geometry_requires_bbox")
+        return self
+
+    def semantic(self):
+        return ZoneSpec.model_validate(
+            self.model_dump(
+                exclude_none=True, exclude={"page_size", "cursor", "include_geometry"}
+            )
+        )
+
+
 def analysis_id(operation, spec, releases, cohorts):
+    if operation == "zones" and "bbox" in spec:
+        spec = {**spec, "bbox": [decimal_string(Decimal(str(x))) for x in spec["bbox"]]}
+
     return "a1-" + digest(
         dict(
             contract_version=CONTRACT_VERSION,

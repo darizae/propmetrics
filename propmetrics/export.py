@@ -9,10 +9,12 @@ from .contracts import (
     AggregateSpec,
     HistogramSpec,
     CompareSpec,
+    ZoneSpec,
     ContractError,
 )
 from .deadline import check_deadline
 from .analytics import analyze, METRICS
+from .zones import Zones, FIELDS
 
 MAX_ROWS = 50_000
 MAX_BYTES = 10 * 1024 * 1024
@@ -26,6 +28,15 @@ PREFIX = [
 METRIC_COLUMNS = ["observation_count", *[f"{m}_eur_per_m2" for m in METRICS]]
 DATE = ["release_id", "reference_date"]
 COLUMNS = {
+    "zones": [
+        *FIELDS[:4],
+        "municipality_name",
+        "land_use_code",
+        "land_use_label",
+        "eur_per_m2",
+        "district",
+        "plz",
+    ],
     "aggregate": DATE + ["municipality_id", "land_use_code"] + METRIC_COLUMNS,
     "distribution": DATE
     + ["bin_kind", "lower", "upper", "upper_inclusive", "observation_count"],
@@ -54,8 +65,14 @@ class CompareExport(StrictModel):
     format: Literal["csv"]
 
 
+class ZoneExport(StrictModel):
+    operation: Literal["zones"]
+    spec: ZoneSpec
+    format: Literal["csv"]
+
+
 ExportRequest = Annotated[
-    AggregateExport | DistributionExport | CompareExport,
+    AggregateExport | DistributionExport | CompareExport | ZoneExport,
     Field(discriminator="operation"),
 ]
 
@@ -67,7 +84,10 @@ def limitation_codes(*groups):
 def rows(result):
     op = result["operation"]
     codes = limitation_codes(result["limitations"])
-    if op == "aggregate":
+    if op == "zones":
+        for row in result["records"]:
+            yield dict(**row, limitation_codes=codes)
+    elif op == "aggregate":
         for row in result["rows"]:
             yield {**row, **row["metrics"], "limitation_codes": codes}
     elif op == "distribution":
@@ -194,6 +214,9 @@ def artifact(result, csv_sha256=None):
 
 
 def export_analysis(store, request):
+    if request.operation == "zones":
+        with Zones(store, request.spec).export(MAX_ROWS) as result:
+            return encode_csv(result)
     result = analyze(
         store, request.operation, request.spec.model_dump(exclude_none=True)
     )
