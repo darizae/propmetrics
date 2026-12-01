@@ -182,3 +182,47 @@ def test_acquisition_retry_checksum_and_redirect(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="source_retry_exhausted"):
         acq.acquire(store, 2023, transport=tr)
     assert len(calls) == 3
+
+
+def test_independent_source_coordinate_audit(tmp_path):
+    from scripts.audit_official_geometry import audit
+    from propmetrics.identity import file_digest
+    from propmetrics.storage import atomic_json
+
+    store, sha = acquired(tmp_path)
+    rid = normalize(store, 2023, sha)
+    report = audit(store, rid)
+    assert report["accepted_count"] == 2
+    assert report["source_coverage_groups"] == report["accepted_coverage_groups"] == 2
+    assert [s["vertices"] for s in report["geometry_samples"]] == [5, 5]
+    path = store.release_path(rid)
+    manifest = store.release(rid)
+    quality = load_json(path / "quality.json")
+    quality["coverage"][0]["observation_count"] += 1
+    atomic_json(path / "quality.json", quality)
+    manifest["artifacts"]["quality.json"] = file_digest(path / "quality.json")
+    atomic_json(path / "manifest.json", manifest)
+    # Even if the manifest hash matches, independent source counts must detect the defect.
+    with pytest.raises(ValueError, match="accepted_coverage_mismatch"):
+        audit(store, rid)
+    quality["coverage"][0]["observation_count"] -= 1
+    atomic_json(path / "quality.json", quality)
+    manifest["artifacts"]["quality.json"] = file_digest(path / "quality.json")
+    # Replace original geometry with another valid polygon, and update the
+    # lineage hash and manifest so only the independent coordinate audit detects it.
+    table = pq.read_table(path / "zones.parquet")
+    rows = table.to_pylist()
+    rows[0]["geometry"] = rows[1]["geometry"]
+    import pyarrow as pa
+
+    pq.write_table(
+        pa.Table.from_pylist(rows, schema=table.schema), path / "zones.parquet"
+    )
+    lineage = load_json(path / "lineage.json")
+    lineage[0]["original_geometry_sha256"] = sha256(rows[0]["geometry"]).hexdigest()
+    atomic_json(path / "lineage.json", lineage)
+    for artifact in ("zones.parquet", "lineage.json"):
+        manifest["artifacts"][artifact] = file_digest(path / artifact)
+    atomic_json(path / "manifest.json", manifest)
+    with pytest.raises(ValueError, match="source_edges_mismatch"):
+        audit(store, rid)
