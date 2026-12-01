@@ -1,0 +1,38 @@
+{
+  "measurement": "built local dist, Python gzip.compress (gzip level 9); Vite reported values may differ",
+  "initial_js": "assets/index-Dr6q0146.js",
+  "initial_js_bytes": 390516,
+  "prior_initial_js_bytes_approx": 1795600,
+  "files": {
+    "assets/DistributionChart-mKUUQZ_S.js": {
+      "bytes": 333670,
+      "gzip_bytes": 99831,
+      "sha256": "216dd14a8777a46c12a94836cfd0018a1c7b673b65d1966df183e9af28e2617a"
+    },
+    "assets/MapCanvas-B-YMMjus.css": {
+      "bytes": 69940,
+      "gzip_bytes": 10108,
+      "sha256": "34e74347ae175a1818dc58d30f564ee6c9acd610bc20620601d5f8a388990cd9"
+    },
+    "assets/MapCanvas-DEk4Be-B.js": {
+      "bytes": 1059257,
+      "gzip_bytes": 285440,
+      "sha256": "b91e9b659d9fe59c2787ee3dc9168fada98e7f5d2731c1bf54753d8740b3d2ff"
+    },
+    "assets/index-COCOq7O7.css": {
+      "bytes": 50776,
+      "gzip_bytes": 10330,
+      "sha256": "4d422cc374c0f900a2bf857e82d3df79439c613dd3bbe7e753c1c806a84811e1"
+    },
+    "assets/index-Dr6q0146.js": {
+      "bytes": 390516,
+      "gzip_bytes": 124640,
+      "sha256": "d556016cf101cab94d5b74794c76fb5435ee2fdc55ccf71d9960d3a06a37e9d0"
+    },
+    "index.html": {
+      "bytes": 605,
+      "gzip_bytes": 373,
+      "sha256": "c141f11611ea3187b6c57a6ce18da4291ee7dbd2a3d7882d2724bbea8a723ff3"
+    }
+  }
+}

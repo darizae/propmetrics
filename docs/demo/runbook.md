@@ -21,11 +21,16 @@ The image is non-root and serves the built UI. Readiness verifies the selected s
 
     .venv/bin/python -m scripts.container_smoke_v2 --image propmetrics-v2-local --store data/serving-copy --output /tmp/propmetrics-container-smoke.json
 
-The smoke asserts the pinned fixture snapshot, exact aggregate, read-only root and data mount, non-root UID, dropped capabilities, no-new-privileges, loopback-only publication, CSP, retired-route denial and exact result after restart; it removes its own container. Docker can reassign an ephemeral host port on restart, so both bindings are checked. The latest executed receipt is [container-smoke.json](../testing/evidence/worker-resume1/container-smoke.json). This is not a hardened public deployment assessment.
+The smoke asserts the pinned fixture snapshot, exact aggregate, read-only root and data mount, non-root UID, dropped capabilities, no-new-privileges, loopback-only publication, CSP, retired-route denial and exact result after restart; it removes its own container. Docker can reassign an ephemeral host port on restart, so both bindings are checked. The latest executed receipt is [container-smoke.json](../testing/evidence/worker-resume3/container-smoke.json). This is not a hardened public deployment assessment.
 
 ## Screenshots
 
-Gallery captures from actual official-data browser E2E: overview, explore, compare, dark Tidal Blue, narrow mobile and Agent. Screenshots are from Chromium automated workflows, not hand-designed mockups. Capture size 1440×1000 desktop, 360×800 mobile viewport (full-page images). Separate 16:9 presentation rehearsal and comprehensive manual visual/accessibility sign-off remain open. No Loom was published. Legacy screenshots in artifacts/shots are historical assets, not newly executed before-state evidence.
+Gallery captures from actual official-data browser E2E: overview, explore, compare, dark Tidal Blue, narrow mobile and Agent. Screenshots are from Chromium automated workflows, not hand-designed mockups. Capture size 1440×1000 desktop, 360×800 mobile viewport (full-page images). For the reproducible 16:9 technical walkthrough against a running reviewed official local service:
+
+    cd frontend
+    PM_BROWSER_URL=http://127.0.0.1:8000 PM_DEMO_OUTPUT=test-results/demo-16x9 node tests/rehearse-demo.mjs
+
+This verifies the exact pinned official snapshot, opens the overview and bounded map, retrieves zone detail with Enter, exports the comparison CSV and artifact, independently runs the real SDK/CLI/HTTP parity smoke, reopens the exact artifact, switches themes, checks narrow layout, and resets in a fresh browser context. It writes viewport screenshots, hashes, measured step durations and agent results; it does not record narration or publish media. The [executed gallery and manifest](gallery-16x9/manifest.json) are separate from the earlier full-page gallery. Comprehensive manual visual/accessibility sign-off (including actual assistive technology and browser zoom) remains open. No Loom was published. Legacy screenshots in artifacts/shots are historical assets, not newly executed before-state evidence.
 
 ## Local performance and abuse checks
 

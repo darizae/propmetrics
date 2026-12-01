@@ -1,0 +1,14 @@
+{
+  "browser": "159.0.8154.6",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "renderer": "headless Chromium SwiftShader software WebGL",
+  "measurement": "requestAnimationFrame cadence during pointer drag; not GPU render count",
+  "frames": 151,
+  "duration_seconds": 2.4998,
+  "fps": 60.00480038403072,
+  "threshold": 30,
+  "met": true
+}

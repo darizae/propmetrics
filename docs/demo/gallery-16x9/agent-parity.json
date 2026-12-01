@@ -1,0 +1,417 @@
+{
+  "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b",
+  "protocol_version": "2025-11-25",
+  "tools": [
+    "aggregate_land_values",
+    "compare_land_values",
+    "distribution_land_values",
+    "export_analysis",
+    "get_methodology",
+    "get_zone",
+    "list_datasets",
+    "list_land_uses",
+    "list_municipalities",
+    "query_zones"
+  ],
+  "results": {
+    "aggregate": {
+      "spec": {
+        "reference_dates": [
+          "2023-01-01"
+        ],
+        "municipality_ids": [
+          "05111000"
+        ],
+        "land_use_codes": [
+          "W"
+        ],
+        "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b",
+        "group_by": [
+          "reference_date"
+        ]
+      },
+      "analysis_id": "a1-674695eff72b6fad2f47b4cd2979ddee9dd9df89c895ccf61aea36caebebc461",
+      "http_cli_mcp_equal": true,
+      "median": "1200.00"
+    },
+    "compare": {
+      "spec": {
+        "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b",
+        "a": {
+          "reference_dates": [
+            "2023-01-01"
+          ],
+          "municipality_ids": [
+            "05111000"
+          ],
+          "land_use_codes": [
+            "W"
+          ]
+        },
+        "b": {
+          "reference_dates": [
+            "2024-01-01"
+          ],
+          "municipality_ids": [
+            "05111000"
+          ],
+          "land_use_codes": [
+            "W"
+          ]
+        }
+      },
+      "analysis_id": "a1-8ba61d7c295f1193f704945c3c27b25b6d72b2d472a71d598317b9b45e747f36",
+      "http_cli_mcp_equal": true,
+      "response": {
+        "a": {
+          "limitations": [
+            {
+              "code": "coverage_release_wide",
+              "evidence_ref": null,
+              "message": "Accepted and rejected totals refer to the entire release, not the selected cohort."
+            }
+          ],
+          "metrics": {
+            "max_eur_per_m2": "5300.00",
+            "median_eur_per_m2": "1200.00",
+            "min_eur_per_m2": "490.00",
+            "observation_count": 101,
+            "p25_eur_per_m2": "1000.00",
+            "p75_eur_per_m2": "1700.00"
+          },
+          "reference_date": "2023-01-01",
+          "release_id": "r1-fff44620f7f2431007f63728009106b51b9d886cebb516671b5fb9bd07834ac8"
+        },
+        "analysis_id": "a1-8ba61d7c295f1193f704945c3c27b25b6d72b2d472a71d598317b9b45e747f36",
+        "b": {
+          "limitations": [
+            {
+              "code": "coverage_release_wide",
+              "evidence_ref": null,
+              "message": "Accepted and rejected totals refer to the entire release, not the selected cohort."
+            }
+          ],
+          "metrics": {
+            "max_eur_per_m2": "4200.00",
+            "median_eur_per_m2": "960.00",
+            "min_eur_per_m2": "440.00",
+            "observation_count": 102,
+            "p25_eur_per_m2": "800.00",
+            "p75_eur_per_m2": "1350.00"
+          },
+          "reference_date": "2024-01-01",
+          "release_id": "r1-e5595d71c4a8a03675632eddabb92066337e4685f3a24dfa6f937a0ea8ac342f"
+        },
+        "comparability": {
+          "evidence_refs": [],
+          "reason_codes": [
+            "missing_evidence"
+          ],
+          "status": "unknown"
+        },
+        "contract_version": "v1",
+        "coverage": [
+          {
+            "accepted_count": 60767,
+            "reference_dates": [
+              "2024-01-01"
+            ],
+            "rejected_by_reason": [
+              {
+                "count": 2064,
+                "reason": "ambiguous_municipality_name"
+              },
+              {
+                "count": 2,
+                "reason": "invalid_geometry"
+              }
+            ],
+            "rejected_count": 2066,
+            "release_id": "r1-e5595d71c4a8a03675632eddabb92066337e4685f3a24dfa6f937a0ea8ac342f",
+            "scope": "release",
+            "source_count": 62833
+          },
+          {
+            "accepted_count": 61275,
+            "reference_dates": [
+              "2023-01-01"
+            ],
+            "rejected_by_reason": [
+              {
+                "count": 1836,
+                "reason": "ambiguous_municipality_name"
+              },
+              {
+                "count": 10,
+                "reason": "invalid_geometry"
+              }
+            ],
+            "rejected_count": 1846,
+            "release_id": "r1-fff44620f7f2431007f63728009106b51b9d886cebb516671b5fb9bd07834ac8",
+            "scope": "release",
+            "source_count": 63121
+          }
+        ],
+        "data_kind": "official",
+        "empty": false,
+        "limitations": [
+          {
+            "code": "coverage_release_wide",
+            "evidence_ref": null,
+            "message": "Accepted and rejected totals refer to the entire release, not the selected cohort."
+          },
+          {
+            "code": "official_quarantine",
+            "evidence_ref": "nrw-local-1",
+            "message": "Ambiguous municipality-code groups and invalid geometries were excluded. The retained releases do not establish historical cohort equivalence."
+          },
+          {
+            "code": "comparison_unconfirmed",
+            "evidence_ref": null,
+            "message": "No confirmed equivalence for these cohorts; differences are not reported."
+          }
+        ],
+        "median_delta_eur_per_m2": null,
+        "median_delta_percent": null,
+        "methodology_path": "/api/v1/methodology",
+        "metric_version": "brw-unweighted-v1",
+        "normalized_spec": {
+          "a": {
+            "land_use_codes": [
+              "W"
+            ],
+            "municipality_ids": [
+              "05111000"
+            ],
+            "reference_dates": [
+              "2023-01-01"
+            ]
+          },
+          "b": {
+            "land_use_codes": [
+              "W"
+            ],
+            "municipality_ids": [
+              "05111000"
+            ],
+            "reference_dates": [
+              "2024-01-01"
+            ]
+          },
+          "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b"
+        },
+        "observation_count": 203,
+        "operation": "compare",
+        "releases": [
+          {
+            "reference_date": "2023-01-01",
+            "release_id": "r1-fff44620f7f2431007f63728009106b51b9d886cebb516671b5fb9bd07834ac8"
+          },
+          {
+            "reference_date": "2024-01-01",
+            "release_id": "r1-e5595d71c4a8a03675632eddabb92066337e4685f3a24dfa6f937a0ea8ac342f"
+          }
+        ],
+        "resolved_cohorts": [
+          {
+            "land_use_codes": [
+              "W"
+            ],
+            "mapping_version": null,
+            "reference_date": "2023-01-01",
+            "release_id": "r1-fff44620f7f2431007f63728009106b51b9d886cebb516671b5fb9bd07834ac8",
+            "side": "a"
+          },
+          {
+            "land_use_codes": [
+              "W"
+            ],
+            "mapping_version": null,
+            "reference_date": "2024-01-01",
+            "release_id": "r1-e5595d71c4a8a03675632eddabb92066337e4685f3a24dfa6f937a0ea8ac342f",
+            "side": "b"
+          }
+        ],
+        "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b",
+        "units": "EUR/m2"
+      }
+    },
+    "distribution": {
+      "spec": {
+        "reference_dates": [
+          "2023-01-01"
+        ],
+        "municipality_ids": [
+          "05111000"
+        ],
+        "land_use_codes": [
+          "W"
+        ],
+        "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b",
+        "edges": [
+          "0",
+          "500",
+          "1000",
+          "1500",
+          "5000"
+        ]
+      },
+      "analysis_id": "a1-4e31abafc6c6803243a97cc6402477e983a33004617fdd51e8550fd1c85b8f27",
+      "http_cli_mcp_equal": true
+    },
+    "zones": {
+      "spec": {
+        "reference_dates": [
+          "2023-01-01"
+        ],
+        "municipality_ids": [
+          "05111000"
+        ],
+        "land_use_codes": [
+          "W"
+        ],
+        "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b",
+        "bbox": [
+          6.75,
+          51.2,
+          6.85,
+          51.3
+        ],
+        "page_size": 10,
+        "include_geometry": true
+      },
+      "analysis_id": "a1-fec34f8a2c48efd6b3a7410273eab23eb07d660f697b3a3ed37629e3e7ddbdc3",
+      "http_cli_mcp_equal": true
+    },
+    "compare_export": {
+      "sha256": "47904e51cbe608ad37e587b1a008dc3f3030a448a67b5334a6c311ccc387897c",
+      "bytes": 1004,
+      "artifact": {
+        "artifact_version": "1",
+        "contract_version": "v1",
+        "metric_version": "brw-unweighted-v1",
+        "operation": "compare",
+        "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b",
+        "data_kind": "official",
+        "analysis_id": "a1-8ba61d7c295f1193f704945c3c27b25b6d72b2d472a71d598317b9b45e747f36",
+        "releases": [
+          {
+            "reference_date": "2023-01-01",
+            "release_id": "r1-fff44620f7f2431007f63728009106b51b9d886cebb516671b5fb9bd07834ac8"
+          },
+          {
+            "reference_date": "2024-01-01",
+            "release_id": "r1-e5595d71c4a8a03675632eddabb92066337e4685f3a24dfa6f937a0ea8ac342f"
+          }
+        ],
+        "resolved_cohorts": [
+          {
+            "land_use_codes": [
+              "W"
+            ],
+            "mapping_version": null,
+            "reference_date": "2023-01-01",
+            "release_id": "r1-fff44620f7f2431007f63728009106b51b9d886cebb516671b5fb9bd07834ac8",
+            "side": "a"
+          },
+          {
+            "land_use_codes": [
+              "W"
+            ],
+            "mapping_version": null,
+            "reference_date": "2024-01-01",
+            "release_id": "r1-e5595d71c4a8a03675632eddabb92066337e4685f3a24dfa6f937a0ea8ac342f",
+            "side": "b"
+          }
+        ],
+        "coverage": [
+          {
+            "accepted_count": 60767,
+            "reference_dates": [
+              "2024-01-01"
+            ],
+            "rejected_by_reason": [
+              {
+                "count": 2064,
+                "reason": "ambiguous_municipality_name"
+              },
+              {
+                "count": 2,
+                "reason": "invalid_geometry"
+              }
+            ],
+            "rejected_count": 2066,
+            "release_id": "r1-e5595d71c4a8a03675632eddabb92066337e4685f3a24dfa6f937a0ea8ac342f",
+            "scope": "release",
+            "source_count": 62833
+          },
+          {
+            "accepted_count": 61275,
+            "reference_dates": [
+              "2023-01-01"
+            ],
+            "rejected_by_reason": [
+              {
+                "count": 1836,
+                "reason": "ambiguous_municipality_name"
+              },
+              {
+                "count": 10,
+                "reason": "invalid_geometry"
+              }
+            ],
+            "rejected_count": 1846,
+            "release_id": "r1-fff44620f7f2431007f63728009106b51b9d886cebb516671b5fb9bd07834ac8",
+            "scope": "release",
+            "source_count": 63121
+          }
+        ],
+        "limitations": [
+          {
+            "code": "coverage_release_wide",
+            "evidence_ref": null,
+            "message": "Accepted and rejected totals refer to the entire release, not the selected cohort."
+          },
+          {
+            "code": "official_quarantine",
+            "evidence_ref": "nrw-local-1",
+            "message": "Ambiguous municipality-code groups and invalid geometries were excluded. The retained releases do not establish historical cohort equivalence."
+          },
+          {
+            "code": "comparison_unconfirmed",
+            "evidence_ref": null,
+            "message": "No confirmed equivalence for these cohorts; differences are not reported."
+          }
+        ],
+        "spec": {
+          "a": {
+            "land_use_codes": [
+              "W"
+            ],
+            "municipality_ids": [
+              "05111000"
+            ],
+            "reference_dates": [
+              "2023-01-01"
+            ]
+          },
+          "b": {
+            "land_use_codes": [
+              "W"
+            ],
+            "municipality_ids": [
+              "05111000"
+            ],
+            "reference_dates": [
+              "2024-01-01"
+            ]
+          },
+          "snapshot_id": "s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b"
+        },
+        "manifest_path": "/api/v1/datasets/s1-a9dc8801c35bacdee4980a452c21031a2fedf7ebb4a2405a2da4aa834cffbe9b",
+        "csv_sha256": "47904e51cbe608ad37e587b1a008dc3f3030a448a67b5334a6c311ccc387897c"
+      },
+      "http_cli_mcp_equal": true
+    }
+  }
+}
