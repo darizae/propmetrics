@@ -12,12 +12,18 @@ from shapely.geometry import box
 from shapely.ops import transform
 from shapely.prepared import prep
 
-from .analytics import Analysis, connection, COVERAGE_LIMIT, checked_count
+from .analytics import (
+    Analysis,
+    connection,
+    COVERAGE_LIMIT,
+    OFFICIAL_LIMIT,
+    checked_count,
+)
 from .contracts import ContractError, CONTRACT_VERSION, METRIC_VERSION
 from .deadline import check_deadline
 from .identity import canonical, decimal_string, check_id, parse_date
 from .cursors import unb64
-from .storage import hash_id
+from .storage import hash_id, load_json
 
 MAX_VERTICES = 10_000
 MAX_GEOMETRY_BYTES = 256 * 1024
@@ -103,6 +109,19 @@ class Zones:
             return bool(viewport.intersects(from_wkb(raw)))
 
         conn.create_function("viewport_intersects", intersects, ["BLOB"], "BOOLEAN")
+        # Reviewed official releases have exact WGS84 covering columns.
+        # Materialize only coarse candidates before the authoritative GEOS test.
+        rid = self.analysis.cohorts[0]["release_id"]
+        manifest = load_json(self.analysis.store.release_path(rid) / "manifest.json")
+        if manifest["identity"]["processing_version"] in ("nrw-shape-2", "nrw-shape-3"):
+            w, s, e, n = self.spec.bbox
+            self.args.extend([e, w, n, s])
+            return (
+                "WITH candidates AS MATERIALIZED (SELECT * FROM ("
+                + self.sql
+                + ") WHERE bbox_w <= ? AND bbox_e >= ? AND bbox_s <= ? AND bbox_n >= ?) "
+                + "SELECT * FROM candidates WHERE viewport_intersects(display_geometry)"
+            )
         return self.sql + " AND viewport_intersects(display_geometry)"
 
     def record(self, row):
@@ -285,7 +304,14 @@ def zone_detail(store, snapshot_id, release_id, day, encoded):
         units="EUR/m2",
         item=dict(record=record, geometry=geom, geometry_info=info),
         coverage=analysis.coverage([dict(release_id=release_id)]),
-        limitations=[COVERAGE_LIMIT],
+        limitations=[
+            COVERAGE_LIMIT,
+            *(
+                [OFFICIAL_LIMIT]
+                if analysis.snapshot["identity"]["data_kind"] == "official"
+                else []
+            ),
+        ],
         methodology_path="/api/v1/methodology",
     )
     return result

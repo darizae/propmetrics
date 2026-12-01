@@ -90,6 +90,15 @@ class Store:
             or digest(obj["default_cohorts"]) != identity["default_cohorts_sha256"]
         ):
             raise ValueError("corrupt_snapshot_metadata")
+        if identity["data_kind"] == "official":
+            sha = obj.get(
+                "official_review_sha256", identity.get("official_review_sha256")
+            )
+            if (
+                not re.fullmatch(r"[0-9a-f]{64}", sha)
+                or digest(load_json(self.root / "reviews" / (sha + ".json"))) != sha
+            ):
+                raise ValueError("corrupt_official_review")
         for rid in identity["release_ids"]:
             manifest = self.release(rid)
             if digest(manifest) != obj["release_manifest_sha256"][rid]:
@@ -122,28 +131,50 @@ class Store:
         _, catalog = self.catalog()
         return self.snapshot(catalog["active_snapshot_id"], catalog=catalog)
 
-    def publish(self, release_ids, *, compatibility=None, default_cohorts=None):
-        """Publish a reviewed synthetic snapshot; official gate deliberately closed."""
+    def publish(
+        self,
+        release_ids,
+        *,
+        compatibility=None,
+        default_cohorts=None,
+        official_review=None,
+    ):
+        """Atomically publish fixture or explicitly reviewed official candidates."""
         with self.writer():
             release_ids = sorted(set(release_ids))
             if not release_ids:
                 raise ValueError("empty_snapshot")
             dates, manifests = {}, {}
+            kinds = set()
             for rid in release_ids:
                 m = self.release(rid)
-                if m["identity"]["data_kind"] != "synthetic":
-                    raise ValueError("official_promotion_not_implemented")
-                if load_json(self.release_path(rid) / "quality.json")["rejected_count"]:
+                kind = m["identity"]["data_kind"]
+                kinds.add(kind)
+                quality = load_json(self.release_path(rid) / "quality.json")
+                if kind != "synthetic":
+                    if kind != "official" or official_review is None:
+                        raise ValueError("official_promotion_not_implemented")
+                    self._verify_official_review(rid, m, quality, official_review)
+                elif quality["rejected_count"]:
                     raise ValueError("candidate_has_rejects")
                 manifests[rid] = digest(m)
                 for day in m["reference_dates"]:
                     if day in dates:
                         raise ValueError("overlapping_reference_dates")
                     dates[day] = rid
+            if len(kinds) != 1:
+                raise ValueError("mixed_data_kinds")
+            kind = next(iter(kinds))
+            if kind == "official" and (
+                compatibility
+                or set(release_ids)
+                != {r["release_id"] for r in official_review["releases"]}
+            ):
+                raise ValueError("unreviewed_official_compatibility_or_release")
             compatibility = compatibility if compatibility is not None else []
             default_cohorts = default_cohorts if default_cohorts is not None else []
             identity = dict(
-                data_kind="synthetic",
+                data_kind=kind,
                 release_ids=release_ids,
                 date_releases=[
                     dict(reference_date=d, release_id=dates[d]) for d in sorted(dates)
@@ -152,6 +183,12 @@ class Store:
                 default_cohorts_sha256=digest(default_cohorts),
                 catalog_schema_version="1",
             )
+            if kind == "official":
+                review_sha256 = digest(official_review)
+                atomic_json(
+                    self.root / "reviews" / (digest(official_review) + ".json"),
+                    official_review,
+                )
             sid = "s1-" + digest(identity)
             snapshot = dict(
                 snapshot_id=sid,
@@ -160,6 +197,8 @@ class Store:
                 default_cohorts=default_cohorts,
                 release_manifest_sha256=manifests,
             )
+            if kind == "official":
+                snapshot["official_review_sha256"] = review_sha256
             path = self.root / "snapshots" / (sid + ".json")
             if path.exists():
                 if load_json(path) != snapshot:
@@ -168,6 +207,43 @@ class Store:
                 atomic_json(path, snapshot)
             self._activate(sid, add=True)
             return sid
+
+    @staticmethod
+    def _verify_official_review(rid, manifest, quality, review):
+        from decimal import Decimal
+
+        if review.get("review_version") != "nrw-local-1":
+            raise ValueError("unsupported_official_review")
+        matches = [r for r in review.get("releases", []) if r.get("release_id") == rid]
+        if len(matches) != 1:
+            raise ValueError("unreviewed_release")
+        r = matches[0]
+        n = quality["source_count"]
+        if (
+            not n
+            or r["manifest_sha256"] != digest(manifest)
+            or r["archive_sha256"] != manifest["sources"][0]["archive_sha256"]
+            or r["source_scalar_rows_verified"] != quality["accepted_count"]
+            or any(
+                r[k] != quality[k]
+                for k in ("source_count", "accepted_count", "rejected_count")
+            )
+            or r["rejected_by_reason"]
+            != {x["reason"]: x["count"] for x in quality["rejected_by_reason"]}
+            or quality["accepted_count"] + quality["rejected_count"] != n
+            or Decimal(quality["rejected_count"]) / n > Decimal("0.05")
+        ):
+            raise ValueError("official_review_mismatch")
+        limits = {
+            "ambiguous_municipality_name": Decimal("0.04"),
+            "invalid_geometry": Decimal("0.01"),
+            "invalid_value": Decimal("0.002"),
+        }
+        if any(
+            k not in limits or Decimal(v) / n > limits[k]
+            for k, v in r["rejected_by_reason"].items()
+        ):
+            raise ValueError("official_quality_threshold")
 
     def _activate(self, sid, *, add=False):
         snapshot = self._read_snapshot(sid)

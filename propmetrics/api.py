@@ -13,12 +13,14 @@ from uuid import uuid4
 import duckdb
 from fastapi import FastAPI, Query
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import Response, JSONResponse
+from fastapi.responses import Response, JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 from starlette.exceptions import HTTPException
 from starlette.requests import ClientDisconnect
 
 from .deadline import deadline, check_deadline
-from .analytics import Analysis, analyze, COVERAGE_LIMIT
+from .analytics import Analysis, analyze, COVERAGE_LIMIT, OFFICIAL_LIMIT
 from .contracts import (
     AggregateSpec,
     HistogramSpec,
@@ -430,7 +432,10 @@ def create_app(
                 coverage=analysis.coverage(identity["date_releases"]),
                 comparability_evidence=snapshot["compatibility"],
                 default_cohorts=snapshot["default_cohorts"],
-                limitations=[COVERAGE_LIMIT],
+                limitations=[
+                    COVERAGE_LIMIT,
+                    *([OFFICIAL_LIMIT] if identity["data_kind"] == "official" else []),
+                ],
             ),
         )
 
@@ -585,6 +590,25 @@ def create_app(
         data, headers = export_analysis(store, spec)
         check_deadline()
         return Response(data, headers=headers, media_type="text/csv")
+
+    # Fixed local SPA entrypoints; never use arbitrary path fallback.
+    ui = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+    if (ui / "index.html").is_file() and (ui / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=ui / "assets"), name="ui-assets")
+
+        def index():
+            return FileResponse(
+                ui / "index.html",
+                headers={
+                    "Cache-Control": "no-store",
+                    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+                    "X-Content-Type-Options": "nosniff",
+                    "Referrer-Policy": "no-referrer",
+                },
+            )
+
+        for path in ("/", "/explore", "/compare", "/data", "/agent", "/analysis"):
+            app.add_api_route(path, index, methods=["GET"], include_in_schema=False)
 
     return app
 

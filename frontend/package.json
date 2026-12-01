@@ -1,0 +1,38 @@
+{
+  "name": "propmetrics-ui",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "generate": "openapi-typescript ../docs/api/openapi-v1.json -o src/schema.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@darizae/marisma": "0.3.0",
+    "@tailwindcss/vite": "4.1.11",
+    "@tanstack/react-query": "5.80.7",
+    "maplibre-gl": "5.24.1",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "recharts": "3.0.0",
+    "tailwindcss": "4.1.11"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@playwright/test": "1.65.1",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "@vitejs/plugin-react": "4.4.1",
+    "openapi-typescript": "7.8.0",
+    "prettier": "3.6.2",
+    "typescript": "5.8.3",
+    "vite": "6.4.6"
+  },
+  "private": true
+}

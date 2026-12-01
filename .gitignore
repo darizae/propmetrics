@@ -64,3 +64,7 @@ data/
 *.part
 
 aggregate.csv
+
+node_modules/
+playwright-report/
+test-results/

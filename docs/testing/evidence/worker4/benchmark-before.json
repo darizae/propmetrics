@@ -1,0 +1,263 @@
+{
+  "snapshot_id": "s1-86ad9765c16792053dfd43f68c5540d4c272db0bb2d670f6c8402573c2b7a4bd",
+  "system": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.13.13",
+  "rounds": 3,
+  "results": {
+    "aggregate": {
+      "first": {
+        "elapsed_seconds": 0.3797,
+        "status": 200,
+        "bytes": 2000,
+        "error": null
+      },
+      "concurrent_4": [
+        {
+          "elapsed_seconds": 0.438,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4307,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4447,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4511,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.41,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4023,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4219,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4221,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4248,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4259,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.3995,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4065,
+          "status": 200,
+          "bytes": 2000,
+          "error": null
+        }
+      ],
+      "p50": 0.42345,
+      "p95_nearest_rank": 0.4511,
+      "all_success": true
+    },
+    "compare": {
+      "first": {
+        "elapsed_seconds": 0.3625,
+        "status": 200,
+        "bytes": 3503,
+        "error": null
+      },
+      "concurrent_4": [
+        {
+          "elapsed_seconds": 0.43,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4181,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4177,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4005,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4355,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.447,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4116,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4407,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4412,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4543,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4409,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        },
+        {
+          "elapsed_seconds": 0.4184,
+          "status": 200,
+          "bytes": 3503,
+          "error": null
+        }
+      ],
+      "p50": 0.43274999999999997,
+      "p95_nearest_rank": 0.4543,
+      "all_success": true
+    },
+    "zones": {
+      "first": {
+        "elapsed_seconds": 5.6772,
+        "status": 200,
+        "bytes": 247472,
+        "error": null
+      },
+      "concurrent_4": [
+        {
+          "elapsed_seconds": 11.8207,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        },
+        {
+          "elapsed_seconds": 10.1669,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        },
+        {
+          "elapsed_seconds": 12.0967,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        },
+        {
+          "elapsed_seconds": 12.09,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        },
+        {
+          "elapsed_seconds": 11.9914,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        },
+        {
+          "elapsed_seconds": 11.8692,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        },
+        {
+          "elapsed_seconds": 12.0501,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        },
+        {
+          "elapsed_seconds": 10.1793,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        },
+        {
+          "elapsed_seconds": 15.2886,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        },
+        {
+          "elapsed_seconds": 15.3976,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        },
+        {
+          "elapsed_seconds": 15.5378,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        },
+        {
+          "elapsed_seconds": 15.5096,
+          "status": 504,
+          "bytes": 147,
+          "error": "deadline_exceeded"
+        }
+      ],
+      "p50": 12.07005,
+      "p95_nearest_rank": 15.5378,
+      "all_success": false
+    }
+  }
+}

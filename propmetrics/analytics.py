@@ -26,6 +26,11 @@ COVERAGE_LIMIT = dict(
     message="Accepted and rejected totals refer to the entire release, not the selected cohort.",
     evidence_ref=None,
 )
+OFFICIAL_LIMIT = dict(
+    code="official_quarantine",
+    message="Ambiguous municipality-code groups and invalid geometries were excluded. The retained releases do not establish historical cohort equivalence.",
+    evidence_ref="nrw-local-1",
+)
 EMPTY_LIMIT = dict(
     code="empty_side",
     message="At least one comparison cohort is empty.",
@@ -252,7 +257,15 @@ class Analysis:
             units="EUR/m2",
             methodology_path="/api/v1/methodology",
             coverage=self.coverage(releases),
-            limitations=[COVERAGE_LIMIT, *(limitations or [])],
+            limitations=[
+                COVERAGE_LIMIT,
+                *(
+                    [OFFICIAL_LIMIT]
+                    if self.snapshot["identity"]["data_kind"] == "official"
+                    else []
+                ),
+                *(limitations or []),
+            ],
             observation_count=checked_count(n),
             empty=n == 0,
         )

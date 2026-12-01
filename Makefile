@@ -54,3 +54,26 @@ openapi-v2:
 .PHONY: smoke-v2
 smoke-v2:
 	.venv/bin/python -m scripts.smoke_v2
+
+.PHONY: ui-install-v2 ui-build-v2 ui-check-v2 demo-v2 demo-official-v2 official-prepare-v2
+ui-install-v2:
+	cd frontend && npm ci
+
+ui-build-v2:
+	cd frontend && npm run build
+
+ui-check-v2:
+	set -e
+	cd frontend
+	npm run generate
+	git diff --exit-code -- src/schema.ts
+	npm run build
+
+demo-v2: fixture-v2 ui-build-v2
+	PROPMETRICS_DATA_ROOT=data/v2-fixture $(MAKE) serve-v2
+
+demo-official-v2: ui-build-v2
+	PROPMETRICS_DATA_ROOT=data/v2-official $(MAKE) serve-v2
+
+official-prepare-v2:
+	.venv/bin/python -m scripts.prepare_official_v2
