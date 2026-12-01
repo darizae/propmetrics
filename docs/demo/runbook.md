@@ -39,3 +39,15 @@ Against an already prepared official store, run:
     .venv/bin/python -m scripts.benchmark_v2 --local-root data/v2-official --rounds 10 --output /tmp/propmetrics-benchmark.json
 
 This starts and stops its own ephemeral loopback Uvicorn process per analytical operation and mixed overload probe; it does not restart an existing demo or clear OS caches. It measures first analytical request after readiness, 40 warm requests per operation (four concurrently), payload sizes, typed overload and recovery. Default budgets are 1s aggregate/compare and 2s bounded zone p95. See the [executed worker 2 receipt](../testing/evidence/worker-resume2/receipt.md). The separate loopback fixture regression suite tests actual disconnect, spool closure, upload/transport deadline and backpressure; run .venv/bin/python -m pytest -q tests_v2/test_live_limits.py. A CSV transfer interrupted after headers is incomplete: discard it unless expected length and SHA-256 both verify.
+
+## Offline official release verification and rollback rehearsal
+
+For the existing pinned raw archives and current reviewed releases:
+
+    .venv/bin/python -m scripts.audit_official_geometry --output /tmp/propmetrics-coordinate-audit.json
+
+The additional audit verifies every accepted scalar observation, all coverage groups and names directly against raw DBF, and deterministic samples of original and projected SHP vertices without invoking the normalizer. It never publishes or downloads. On a store retaining the reviewed shape-2 predecessor as well as the current shape-3 release:
+
+    .venv/bin/python -m scripts.exercise_official_promotion --output /tmp/propmetrics-promotion.json
+
+This creates a temporary isolated catalog with copied metadata and hardlinks of immutable Parquet only, rejects invalid promotion, publishes the reviewed corrected processing release and checks old/new pinned TCP reads through concurrent rollback and restart. It needs the retained historical catalog (not just a fresh single-snapshot store) and does not mutate the actual active store. See [executed worker 4 receipt](../testing/evidence/worker-resume4/receipt.md).
